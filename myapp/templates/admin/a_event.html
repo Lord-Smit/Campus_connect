@@ -1,0 +1,109 @@
+{% extends 'base3.html' %}
+
+{% block title %}List Events - Campus Connect {% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Events - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.main-content {
+  margin-left: 280px;
+  padding: 10px;
+}
+.main-content h1 {
+  color: #1e3c72;
+  margin-bottom: 20px;
+}
+
+  table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+table th, table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+table th {
+  background-color: #1e3c72;
+  color: white;
+}
+
+table tr:hover {
+  background-color: #f1f1f1;
+}
+.action-btns button {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      margin: 2px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: white;
+    }
+    .edit {
+      background: #076306;
+    }
+    .edit:hover {
+      background: #1aba0b;
+    }
+    .delete {
+      background: #dc3545;
+    }
+    .delete:hover {
+      background: #c82333;
+    }
+
+</style>
+</head>
+<body>
+  <!-- Main Content -->
+  <main class="main-content">
+    <h1>List of Events</h1>
+    <table border="1" cellpadding="10" cellspacing="0">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Annual Sports Day</td>
+          <td>2025-09-10</td>
+          <td>10:00 AM</td>
+          <td>Main Ground</td>
+          <td class="action-btns">
+          <button class="edit"><i class="fas fa-edit"></i></button>
+          <button class="delete"><i class="fas fa-trash"></i></button>
+        </td>
+        </tr>
+        <tr>
+          <td>Science Exhibition</td>
+          <td>2025-09-20</td>
+          <td>09:00 AM</td>
+          <td>Auditorium</td>
+          <td class="action-btns">
+          <button class="edit"><i class="fas fa-edit"></i></button>
+          <button class="delete"><i class="fas fa-trash"></i></button>
+        </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
+{% endblock %}

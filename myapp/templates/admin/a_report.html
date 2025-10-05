@@ -1,0 +1,190 @@
+{% extends 'base3.html' %}
+
+{% block title %}Approved Approvals - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report List</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+  <style>
+    * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background-color: #f8f9fb;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: 24px;
+  color: #333;
+}
+
+.add-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.3s;
+}
+
+.add-btn:hover {
+  background-color: #0056b3;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 12px 15px;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #285789ff;
+  color: white;
+}
+
+tr:hover {
+  background-color: #f1f5ff;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.status.pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status.resolved {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.action-buttons button {
+  border: none;
+  padding: 6px 10px;
+  margin: 0 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: white;
+  transition: 0.2s ease;
+}
+
+button.view {
+  background-color: #2142b0ff;
+}
+
+button.edit {
+  background-color: #ffc107;
+}
+
+button.delete {
+  background-color: #dc3545;
+}
+
+button.view:hover {
+  background-color: #138496;
+}
+
+button.edit:hover {
+  background-color: #e0a800;
+}
+
+button.delete:hover {
+  background-color: #c82333;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fa-solid fa-file-alt"></i> Report List</h1>
+      <button class="add-btn"><i class="fa-solid fa-plus"></i> Add Report</button>
+    </header>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Report Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Lost ID Card</td>
+            <td>Lost & Found</td>
+            <td>2025-10-04</td>
+            <td><span class="status pending">Pending</span></td>
+            <td class="action-buttons">
+              <button class="view"><i class="fa-solid fa-eye"></i></button>
+              <button class="edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="delete"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Broken Bench in Campus</td>
+            <td>Maintenance</td>
+            <td>2025-10-03</td>
+            <td><span class="status resolved">Resolved</span></td>
+            <td class="action-buttons">
+              <button class="view"><i class="fa-solid fa-eye"></i></button>
+              <button class="edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="delete"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
+{% endblock %}

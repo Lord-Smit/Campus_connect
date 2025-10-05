@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="f_style.css">
+  <style>
+    body {
+      display: flex;
+      background-color: #eef4ff;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #1e3c72;
+      color: #fff;
+      padding-top: 30px;
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #fff;
+      text-decoration: none;
+      padding: 15px 25px;
+      transition: 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #2a5298;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+     .content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2><i class="fa-solid fa-user-graduate"></i> Faculty</h2>
+    <a href="{% url 'faculty_dash' %}"><i class="fa-solid fa-id-card"></i> Dashboard</a>
+    <a href="{% url 'faculty_profile' %}"><i class="fa-solid fa-id-card"></i> Profile</a>
+    <a href="{% url 'faculty_internship' %}"><i class="fa-solid fa-briefcase"></i> Internships</a>
+    <a href="{% url 'faculty_event' %}"><i class="fa-solid fa-calendar-days"></i> Events</a>
+    <a href="{% url 'faculty_club' %}"><i class="fa-solid fa-people-group"></i> Clubs</a>
+    <a href="{% url 'faculty_study_material' %}"><i class="fa-solid fa-book"></i> Study Material</a>
+    <a href="{% url 'faculty_report' %}"><i class="fa-solid fa-exclamation-circle"></i> Report Issue</a>
+    <a href=""><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+  <div class="content">
+   {% block content %}
+        {% endblock %}
+        </div>
+  </body>
+  </html>

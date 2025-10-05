@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Internships - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internship Hub - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background: #f0f6ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 1rem;
+    }
+
+    .internships {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .internship-item {
+      background: #f9f9f9;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-left: 6px solid #0077b6;
+      border-radius: 8px;
+    }
+
+    .internship-item a {
+      text-decoration: none;
+      color: #1e3c72;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2><i class="fa-solid fa-briefcase"></i> Internship Hub</h2>
+    <label for="department">Select Your Department:</label>
+    <select id="department">
+      <option value="">-- Choose Department --</option>
+      <option value="cse">Computer Science</option>
+      <option value="ece">Electronics & Communication</option>
+      <option value="me">Mechanical Engineering</option>
+      <option value="ce">Civil Engineering</option>
+    </select>
+
+    <div class="internships" id="internships"></div>
+  </div>
+
+  <script>
+    const internshipsData = {
+      cse: [
+        { title: 'Web Development Internship - CodeWave', link: '#' },
+        { title: 'Data Science Internship - AnalyticsPro', link: '#' }
+      ],
+      ece: [
+        { title: 'Embedded Systems Internship - ElectroTech', link: '#' },
+        { title: 'VLSI Design Internship - ChipMakers Inc.', link: '#' }
+      ],
+      me: [
+        { title: 'AutoCAD Internship - DesignMech', link: '#' },
+        { title: 'Thermal Engineering Internship - HeatWave', link: '#' }
+      ],
+      ce: [
+        { title: 'Structural Internship - BuildWise', link: '#' },
+        { title: 'Surveying Internship - GeoPro', link: '#' }
+      ]
+    };
+
+    const departmentSelect = document.getElementById('department');
+    const internshipsDiv = document.getElementById('internships');
+
+    departmentSelect.addEventListener('change', function () {
+      const selectedDept = this.value;
+      internshipsDiv.innerHTML = '';
+
+      if (internshipsData[selectedDept]) {
+        internshipsDiv.style.display = 'block';
+        internshipsData[selectedDept].forEach(item => {
+          internshipsDiv.innerHTML += `
+            <div class="internship-item">
+              <a href="${item.link}" target="_blank">${item.title}</a>
+            </div>
+          `;
+        });
+      } else {
+        internshipsDiv.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base2.html' %}
+
+{% block title %}Add Club - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Club - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .main-content.form-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* =======================
+   Form (add_club.html)
+   ======================= */
+form {
+  background-color: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+form label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+form input, form select, form textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+form button {
+  padding: 12px 25px;
+  background-color: #1e3c72;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+form button:hover {
+  background-color: #2a5298;
+}
+  </style>
+</head>
+<body>
+  <!-- Main Content -->
+  <div class="main-content form-page">
+    <form>
+      <h1 style="text-align:center; color:#1e3c72; margin-bottom:20px;">Add Club</h1>
+
+      <label for="club_name">Club Name</label>
+      <input type="text" id="club_name" name="club_name" placeholder="Enter club name" required>
+
+      <label for="club_department">Department</label>
+      <select id="club_department" name="club_department" required>
+        <option value="">-- Select Department --</option>
+        <option value="cs">Computer Science</option>
+        <option value="it">Information Technology</option>
+        <option value="ec">Electronics</option>
+        <option value="me">Mechanical</option>
+      </select>
+
+      <label for="club_leader">Club Leader</label>
+      <input type="text" id="club_leader" name="club_leader" placeholder="Enter leader name" required>
+
+      <label for="club_description">Description</label>
+      <textarea id="club_description" name="club_description" placeholder="Enter club details" required></textarea>
+
+      <button type="submit">Add Club</button>
+    </form>
+  </div>
+
+</body>
+</html>
+{% endblock %}

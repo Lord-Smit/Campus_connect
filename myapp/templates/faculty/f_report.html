@@ -1,0 +1,131 @@
+{% extends 'base2.html' %}
+
+{% block title %}Report Issue - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Issue - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  /* =======================
+   Global Reset
+   ======================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* =======================
+   Body & Layout
+   ======================= */
+body {
+  display: flex;
+  background-color: #eef4ff;
+  min-height: 100vh;
+}
+
+
+/* =======================
+   Main Content
+   ======================= */
+.main-content {
+  margin-left: 250px;
+  padding: 40px;
+}
+
+/* Center form */
+.main-content.form-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* =======================
+   Form
+   ======================= */
+form {
+  background-color: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+form label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #1e3c72;
+}
+
+form input, form select, form textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+form textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+form button {
+  padding: 12px 25px;
+  background-color: #1e3c72;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: 0.3s;
+}
+
+form button:hover {
+  background-color: #2a5298;
+}
+</style>
+</head>
+<body>
+  <!-- Main Content -->
+  <div class="main-content form-page">
+    <form id="reportForm">
+      <h1 style="text-align:center; color:#1e3c72; margin-bottom:20px;"><i class="fa-solid fa-triangle-exclamation"></i> Report Issue</h1>
+
+      <label for="issueType">Issue Type</label>
+      <select id="issueType" name="issueType" required>
+        <option value="">-- Select Issue Type --</option>
+        <option value="technical">Technical</option>
+        <option value="behavioral">Behavioral</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" placeholder="Enter a short title" required>
+
+      <label for="description">Description</label>
+      <textarea id="description" name="description" placeholder="Describe the issue in detail..." required></textarea>
+
+      <button type="submit">Submit Issue</button>
+    </form>
+  </div>
+  <script>
+    document.getElementById('reportForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Issue submitted successfully! Our team will review it shortly.');
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>
+{% endblock %}

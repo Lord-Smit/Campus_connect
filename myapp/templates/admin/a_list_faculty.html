@@ -1,0 +1,104 @@
+{% extends 'base3.html' %}
+
+{% block title %}List Internships - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Internships - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .main-content {
+  margin-left: 250px;
+  padding: 40px;
+}
+
+  table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+table th, table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+table th {
+  background-color: #1e3c72;
+  color: white;
+}
+
+table tr:hover {
+  background-color: #f1f1f1;
+}
+.action-btns button {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      margin: 2px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: white;
+    }
+    .edit {
+      background: #076306;
+    }
+    .edit:hover {
+      background: #1aba0b;
+    }
+    .delete {
+      background: #dc3545;
+    }
+    .delete:hover {
+      background: #c82333;
+    }
+</style>
+</head>
+<body>
+  <!-- Main Content -->
+  <main class="main-content">
+    <h1>List of Faculties</h1>
+    <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Dr. Rajesh Patel</td>
+        <td>rajesh.patel@example.com</td>
+        <td>Computer Engineering</td>
+        <td>9876543210</td>
+        <td class="action-btns">
+          <button class="edit"><i class="fas fa-edit"></i></button>
+          <button class="delete"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+      <tr>
+        <td>Prof. Neha Sharma</td>
+        <td>neha.sharma@example.com</td>
+        <td>Mechanical</td>
+        <td>9123456780</td>
+        <td class="action-btns">
+          <button class="edit"><i class="fas fa-edit"></i></button>
+          <button class="delete"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </main>
+</body>
+</html>
+{% endblock %}

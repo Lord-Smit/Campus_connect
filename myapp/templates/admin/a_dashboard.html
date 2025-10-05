@@ -1,0 +1,119 @@
+{% extends 'base3.html' %}
+
+{% block title %}Admin Dashboard - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 40px;
+      flex: 1;
+    }
+
+    .main-content h1 {
+      color: #1e3c72;
+      margin-bottom: 20px;
+    }
+
+    .cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.card {
+    background-color: #fff;
+    flex: 1 1 250px;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card a {
+    text-decoration: none;
+    color: #2c3e50;
+    display: block;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+}
+
+.card i {
+    font-size: 36px;
+    margin-bottom: 15px;
+    color: #2c3e50;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: #7f8c8d;
+}
+  </style>
+</head>
+<body>
+  <div id="sidebar"></div>
+  <div class="main-content">
+    <h1>Welcome, Admin!</h1>
+    <div class="cards">
+        <div class="card">
+            <a href="{% url 'admin_faculty' %}">
+                <i class="fa-solid fa-briefcase"></i>
+                <h3>Manage Faculties</h3>
+                <p>View and manage Faculties</p>
+            </a>
+        </div>
+        <div class="card">
+            <a href="{% url 'admin_approval' %}">
+                <i class="fa-solid fa-briefcase"></i>
+                <h3>Manage Approvals</h3>
+                <p>View and manage Events</p>
+            </a>
+        </div>
+        <div class="card">
+            <a href="{% url 'admin_club' %}">
+                <i class="fa-solid fa-people-group"></i>
+                <h3>Clubs</h3>
+                <p>View clubs</p>
+            </a>
+        </div>
+        <div class="card">
+            <a href="{% url 'admin_event' %}">
+                <i class="fa-solid fa-lightbulb"></i>
+                <h3>Events</h3>
+                <p>View Events</p>
+            </a>
+        </div>
+        <div class="card">
+            <a href="{% url 'admin_internship' %}">
+                <i class="fa-solid fa-lightbulb"></i>
+                <h3>Internship</h3>
+                <p>View Internships</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+{% endblock %}

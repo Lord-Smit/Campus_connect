@@ -1,0 +1,90 @@
+{% extends 'base2.html' %}
+
+{% block title %}List Study Material - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Study Material - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  .main-content {
+  margin-left: 250px;
+  padding: 40px;
+}
+
+  table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+table th, table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+table th {
+  background-color: #1e3c72;
+  color: white;
+}
+
+table tr:hover {
+  background-color: #f1f1f1;
+}
+</style>
+</head>
+<body>
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1>Study Material List</h1>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th>File</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Computer Science</td>
+          <td>Data Structures Notes</td>
+          <td>Complete notes on arrays, linked list, stack & queue</td>
+          <td><a href="#">Download</a></td>
+          <td>
+            <a href="#">Edit</a> | <a href="#">Delete</a>
+          </td>
+        </tr>
+        <tr>
+          <td>Electronics</td>
+          <td>Digital Logic Design</td>
+          <td>PDF covering logic gates and flip-flops</td>
+          <td><a href="#">Download</a></td>
+          <td>
+            <a href="#">Edit</a> | <a href="#">Delete</a>
+          </td>
+        </tr>
+        <tr>
+          <td>Mechanical</td>
+          <td>Thermodynamics</td>
+          <td>Lecture slides on laws of thermodynamics</td>
+          <td><a href="#">Download</a></td>
+          <td>
+            <a href="#">Edit</a> | <a href="#">Delete</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
+{% endblock %}

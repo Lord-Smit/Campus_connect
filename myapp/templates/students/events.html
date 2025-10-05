@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}EVENTS - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f7f9fc;
+      padding: 40px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 30px;
+    }
+
+    .events-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .event-card {
+      background-color: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .event-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .event-icon {
+      font-size: 2rem;
+      color: #2a5298;
+      margin-bottom: 15px;
+    }
+
+    .event-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1e3c72;
+      margin-bottom: 10px;
+    }
+
+    .event-date {
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 10px;
+    }
+
+    .event-desc {
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      background-color: #1e3c72;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #2a5298;
+    }
+  </style>
+</head>
+<body>
+  <h1><i class="fa-solid fa-calendar-days"></i> Upcoming Events</h1>
+
+  <div class="events-container">
+    <div class="event-card">
+      <div class="event-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div class="event-title">Tech Expo 2025</div>
+      <div class="event-date"><i class="fa-solid fa-clock"></i> April 25, 2025</div>
+      <div class="event-desc">Showcase of final year student projects and startup ideas. Judges from the tech industry.</div>
+      <button class="btn">Register</button>
+    </div>
+
+    <div class="event-card">
+      <div class="event-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+      <div class="event-title">Guest Lecture: AI in 2030</div>
+      <div class="event-date"><i class="fa-solid fa-clock"></i> May 3, 2025</div>
+      <div class="event-desc">Interactive session with Dr. Mehta on the future of Artificial Intelligence and machine ethics.</div>
+      <button class="btn">Register</button>
+    </div>
+
+    <div class="event-card">
+      <div class="event-icon"><i class="fa-solid fa-masks-theater"></i></div>
+      <div class="event-title">Cultural Fest</div>
+      <div class="event-date"><i class="fa-solid fa-clock"></i> May 10–12, 2025</div>
+      <div class="event-desc">3-day cultural extravaganza including dance, drama, music, and fashion shows. Open to all!</div>
+      <button class="btn">Register</button>
+    </div>
+
+    <div class="event-card">
+      <div class="event-icon"><i class="fa-solid fa-person-chalkboard"></i></div>
+      <div class="event-title">Resume Building Workshop</div>
+      <div class="event-date"><i class="fa-solid fa-clock"></i> April 18, 2025</div>
+      <div class="event-desc">Hands-on session on writing winning resumes and preparing for interviews. Hosted by HR professionals.</div>
+      <button class="btn">Register</button>
+    </div>
+  </div>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Campus Connect{% endblock %}
+
+{% block content%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Campus Connect</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 5px;
+      display: flex;
+      background-color: #eef4ff;
+      min-height: 100vh;
+    }
+
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4 , 1fr);
+      gap: 25px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card i {
+      font-size: 1.8rem;
+      color: #1e3c72;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-content">
+    <h1>Welcome, Student!</h1>
+    <div class="cards">
+      <div class="card">
+        <i class="fa-solid fa-id-card"></i>
+        <h3>Profile Completed</h3>
+        <p>85%</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-star"></i>
+        <h3>Achievements</h3>
+        <p>6 listed</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-briefcase"></i>
+        <h3>Applied Internships</h3>
+        <p>3 applications</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-calendar-days"></i>
+        <h3>Upcoming Events</h3>
+        <p>2 this week</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+{% endblock %} 

@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}EVENTS - Campus Connect{% endblock %}
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clubs - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f5f8ff;
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 30px;
+    }
+
+    .clubs-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .club-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .club-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .club-icon {
+      font-size: 2.2rem;
+      color: #2a5298;
+      margin-bottom: 15px;
+    }
+
+    .club-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #1e3c72;
+      margin-bottom: 10px;
+    }
+
+    .club-desc {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      background-color: #1e3c72;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #2a5298;
+    }
+  </style>
+</head>
+<body>
+  <h1><i class="fa-solid fa-people-group"></i> Campus Clubs</h1>
+
+  <div class="clubs-container">
+    <div class="club-card">
+      <div class="club-icon"><i class="fa-solid fa-code"></i></div>
+      <div class="club-name">Coding Club</div>
+      <div class="club-desc">A hub for coders and developers. Weekly coding contests, workshops, and peer learning sessions.</div>
+      <button class="btn">View Updates</button>
+    </div>
+
+    <div class="club-card">
+      <div class="club-icon"><i class="fa-solid fa-music"></i></div>
+      <div class="club-name">Music Club</div>
+      <div class="club-desc">For all music enthusiasts—instrumental, vocals, and production. Perform and collaborate with others!</div>
+      <button class="btn">View Updates</button>
+    </div>
+
+    <div class="club-card">
+      <div class="club-icon"><i class="fa-solid fa-palette"></i></div>
+      <div class="club-name">Art & Design Club</div>
+      <div class="club-desc">Unleash your creativity through painting, digital art, UI/UX design, and more. Exhibitions every semester.</div>
+      <button class="btn">View Updates</button>
+    </div>
+
+    <div class="club-card">
+      <div class="club-icon"><i class="fa-solid fa-dumbbell"></i></div>
+      <div class="club-name">Fitness Club</div>
+      <div class="club-desc">Promoting health and fitness through yoga, gym workouts, and fitness challenges.</div>
+      <button class="btn">View Updates</button>
+    </div>
+
+    <div class="club-card">
+      <div class="club-icon"><i class="fa-solid fa-camera"></i></div>
+      <div class="club-name">Photography Club</div>
+      <div class="club-desc">Capture moments, participate in photowalks and learn editing tips from experienced shutterbugs.</div>
+      <button class="btn">View Updates</button>
+    </div>
+  </div>
+</body>
+</html>
+
+{% endblock %}

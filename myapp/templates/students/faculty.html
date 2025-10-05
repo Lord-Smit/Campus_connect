@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Dashboard - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      background-color: #f7fbff;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #1e3c72;
+      color: #fff;
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+      padding-top: 30px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px 25px;
+      color: #fff;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+
+    .sidebar a:hover {
+      background-color: #2a5298;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 40px;
+      flex: 1;
+    }
+
+    .main-content h1 {
+      color: #1e3c72;
+      margin-bottom: 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card i {
+      font-size: 1.8rem;
+      color: #1e3c72;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2><i class="fa-solid fa-chalkboard-user"></i> Faculty</h2>
+    <a href="#"><i class="fa-solid fa-user-graduate"></i> Profiles</a>
+    <a href="#"><i class="fa-solid fa-star"></i> Add Achievements</a>
+    <a href="#"><i class="fa-solid fa-briefcase"></i> Internship Posts</a>
+    <a href="#"><i class="fa-solid fa-people-group"></i> Club Suggestions</a>
+    <a href="#"><i class="fa-solid fa-lightbulb"></i> Career Guidance</a>
+    <a href="#"><i class="fa-solid fa-triangle-exclamation"></i> View Reports</a>
+    <a href="logout.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+  </div>
+
+  <div class="main-content">
+    <h1>Welcome, Faculty!</h1>
+    <div class="cards">
+      <div class="card">
+        <i class="fa-solid fa-user-graduate"></i>
+        <h3>Students Monitored</h3>
+        <p>128</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-star"></i>
+        <h3>Achievements Added</h3>
+        <p>36 this semester</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-briefcase"></i>
+        <h3>Internships Posted</h3>
+        <p>8 active</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-lightbulb"></i>
+        <h3>Guidance Sessions</h3>
+        <p>14 sessions</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

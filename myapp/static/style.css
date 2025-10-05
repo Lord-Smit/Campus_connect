@@ -1,0 +1,77 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f0f0;
+}
+
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 1em;
+    text-align: center;
+}
+
+header nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+header nav ul li {
+    margin-right: 20px;
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2em;
+}
+
+.profile, .upcoming-events, .recent-assignments {
+    background-color: white;
+    padding: 1em;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.profile img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin: 10px;
+}
+
+.upcoming-events ul, .recent-assignments ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.upcoming-events li, .recent-assignments li {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.upcoming-events li:last-child, .recent-assignments li:last-child {
+    border-bottom: none;
+}
+
+footer {
+    background-color: #007bff;
+    color: white;
+    padding: 1em;
+    text-align: center;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
