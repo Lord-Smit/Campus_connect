@@ -5,6 +5,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -104,41 +105,145 @@
     .btn:hover {
       background-color: #2a5298;
     }
+
+    /* Messages */
+    .messages {
+      padding: 20px 30px 0;
+    }
+
+    .message {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border-left: 4px solid #28a745;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+
+    .message i {
+      font-size: 18px;
+    }
   </style>
 </head>
+
 <body>
   <div class="profile-container">
     <div class="profile-header">
-      <img src="data:image/jpeg;base64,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" alt="Profile Picture">
+      <img
+        src="{% if student.profile_picture_url %}{{ student.profile_picture_url }}{% else %}https://ui-avatars.com/api/?name={{ student.name|default:'Student' }}&size=100&background=1e3c72&color=fff{% endif %}"
+        alt="Profile Picture">
       <div>
-        <h2>Netra</h2>
-        <p><i class="fa-solid fa-envelope"></i> xyz@gmail.com</p>
+        <h2>{{ student.name|default:'Student Name' }}</h2>
+        <p><i class="fa-solid fa-envelope"></i> {{ student.user.email|default:'email@example.com' }}</p>
         <p><i class="fa-solid fa-user-graduate"></i> Role: Student</p>
       </div>
     </div>
 
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="message {{ message.tags }}">
+        <i
+          class="fa-solid fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="profile-details">
       <div class="section-title">Personal Info</div>
 
+      {% if student %}
       <div class="detail">
-        <h3><i class="fa-solid fa-calendar"></i> DOB</h3>
-        <p>10th April 2002</p>
+        <h3><i class="fa-solid fa-calendar"></i> Date of Birth</h3>
+        <p>{{ student.dob|date:"M d, Y"|default:'Not specified' }}</p>
       </div>
 
       <div class="detail">
+        <h3><i class="fa-solid fa-venus-mars"></i> Gender</h3>
+        <p>{{ student.gender|default:'Not specified' }}</p>
+      </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-phone"></i> Phone</h3>
+        <p>{{ student.phone|default:'Not specified' }}</p>
+      </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-location-dot"></i> Address</h3>
+        <p>{{ student.address|default:'Not specified' }}</p>
+      </div>
+
+      <div class="section-title">Academic Info</div>
+
+      <div class="detail">
         <h3><i class="fa-solid fa-school"></i> Department</h3>
-        <p>Computer Science</p>
+        <p>{{ student.department|default:'Not specified' }}</p>
       </div>
 
       <div class="detail">
         <h3><i class="fa-solid fa-address-card"></i> Roll No</h3>
-        <p>CS2023001</p>
+        <p>{{ student.roll_no|default:'Not specified' }}</p>
       </div>
 
       <div class="detail">
-        <h3><i class="fa-solid fa-layer-group"></i> Semester</h3>
-        <p>6th Semester</p>
+        <h3><i class="fa-solid fa-graduation-cap"></i> Course</h3>
+        <p>{{ student.course|default:'Not specified' }}</p>
       </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-layer-group"></i> Year</h3>
+        <p>{{ student.year|default:'Not specified' }}</p>
+      </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-book"></i> Semester</h3>
+        <p>{{ student.semester|default:'Not specified' }}</p>
+      </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-building"></i> College</h3>
+        <p>{{ student.college|default:'Not specified' }}</p>
+      </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-calendar-check"></i> Admission Date</h3>
+        <p>{{ student.admission_date|date:"M d, Y"|default:'Not specified' }}</p>
+      </div>
+
+      <div class="section-title">Parent/Guardian Info</div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-user"></i> Parent/Guardian Name</h3>
+        <p>{{ student.parent_name|default:'Not specified' }}</p>
+      </div>
+
+      <div class="detail">
+        <h3><i class="fa-solid fa-phone"></i> Parent/Guardian Contact</h3>
+        <p>{{ student.parent_contact|default:'Not specified' }}</p>
+      </div>
+
+      {% else %}
+      <div class="detail">
+        <h3><i class="fa-solid fa-exclamation-triangle"></i> No Profile Found</h3>
+        <p>Please contact administrator to set up your student profile.</p>
+      </div>
+      {% endif %}
 
       <div class="section-title">Achievements & Remarks</div>
 
@@ -154,9 +259,12 @@
     </div>
 
     <div class="actions">
-      <button class="btn"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+      <a href="{% url 'edit_profile' %}" class="btn" style="text-decoration: none; display: inline-block;">
+        <i class="fa-solid fa-pen"></i> Edit Profile
+      </a>
     </div>
   </div>
 </body>
+
 </html>
 {% endblock %}

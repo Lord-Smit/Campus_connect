@@ -4,71 +4,90 @@
 {% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>List Internships - Campus Connect</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>
-  .main-content {
-  margin-left: 250px;
-  padding: 40px;
-}
+  <style>
+    .main-content {
+      margin-left: 250px;
+      padding: 40px;
+    }
 
-  table {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
 
-table th, table td {
-  padding: 12px 15px;
-  text-align: left;
-  border-bottom: 1px solid #ddd;
-}
+    table th,
+    table td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
 
-table th {
-  background-color: #1e3c72;
-  color: white;
-}
+    table th {
+      background-color: #1e3c72;
+      color: white;
+    }
 
-table tr:hover {
-  background-color: #f1f1f1;
-}
-</style>
+    table tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #64748b;
+      font-size: 16px;
+    }
+  </style>
 </head>
+
 <body>
   <!-- Main Content -->
   <main class="main-content">
     <h1>List of Internships</h1>
+
+    {% if internships %}
     <table border="1" cellpadding="10" cellspacing="0">
       <thead>
         <tr>
           <th>Title</th>
           <th>Company</th>
+          <th>Location</th>
           <th>Duration</th>
           <th>Deadline</th>
+          <th>Registrations</th>
         </tr>
       </thead>
       <tbody>
+        {% for internship in internships %}
         <tr>
-          <td>Web Development Intern</td>
-          <td>ABC Tech</td>
-          <td>3 months</td>
-          <td>2025-09-15</td>
+          <td>{{ internship.title }}</td>
+          <td>{{ internship.company_name }}</td>
+          <td>{{ internship.location }}</td>
+          <td>{{ internship.duration }}</td>
+          <td>{{ internship.deadline|date:"M d, Y" }}</td>
+          <td>{{ internship.student_registrations.count }}</td>
         </tr>
-        <tr>
-          <td>Data Science Intern</td>
-          <td>XYZ Analytics</td>
-          <td>6 months</td>
-          <td>2025-09-30</td>
-        </tr>
+        {% endfor %}
       </tbody>
     </table>
+    {% else %}
+    <div class="no-data">
+      <i class="fa-solid fa-inbox" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>
+      <p>No internships added yet. <a href="{% url 'faculty_add_internship' %}">Add your first internship</a></p>
+    </div>
+    {% endif %}
   </main>
 </body>
+
 </html>
 {% endblock %}

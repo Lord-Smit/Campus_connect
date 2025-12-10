@@ -4,90 +4,93 @@
 {% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add Internship - Campus Connect</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>
-   .main-content.form-page {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-}
+  <style>
+    .main-content.form-page {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
 
-  form {
-  background-color: #fff;
-  padding: 30px;
-  border-radius: 10px;
-  max-width: 600px;
-  width: 100%;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
+    form {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
 
-form label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: bold;
-}
+    form label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
 
-form input, form select, form textarea {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 20px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-  box-sizing: border-box;
-}
+    form input,
+    form select,
+    form textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
 
-form button {
-  padding: 12px 25px;
-  background-color: #1e3c72;
-  color: #fff;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 16px;
-}
+    form button {
+      padding: 12px 25px;
+      background-color: #1e3c72;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
 
-form button:hover {
-  background-color: #2a5298;
-}
+    form button:hover {
+      background-color: #2a5298;
+    }
 
-</style>
+    .errorlist {
+      color: #dc2626;
+      list-style: none;
+      padding: 0;
+      margin: -10px 0 10px 0;
+      font-size: 14px;
+    }
+  </style>
 </head>
+
 <body>
   <!-- Main Content -->
   <div class="main-content form-page">
-    <form>
+    <form method="post">
+      {% csrf_token %}
       <h1 style="text-align:center; color:#1e3c72; margin-bottom:20px;">Add Internship</h1>
 
-      <label for="title">Internship Title</label>
-      <input type="text" id="title" name="title" placeholder="Enter internship title" required>
+      {% if messages %}
+      {% for message in messages %}
+      <div
+        style="padding: 10px; margin-bottom: 15px; border-radius: 5px; background-color: {% if message.tags == 'success' %}#d4edda{% elif message.tags == 'error' %}#f8d7da{% else %}#d1ecf1{% endif %}; color: {% if message.tags == 'success' %}#155724{% elif message.tags == 'error' %}#721c24{% else %}#0c5460{% endif %};">
+        {{ message }}
+      </div>
+      {% endfor %}
+      {% endif %}
 
-      <label for="company">Company Name</label>
-      <input type="text" id="company" name="company" placeholder="Enter company name" required>
-
-      <label for="department">Department</label>
-      <select id="department" name="department" required>
-        <option value="">-- Select Department --</option>
-        <option value="cs">Computer Science</option>
-        <option value="it">Information Technology</option>
-        <option value="ec">Electronics</option>
-        <option value="me">Mechanical</option>
-      </select>
-
-      <label for="duration">Duration (in months)</label>
-      <input type="number" id="duration" name="duration" placeholder="Enter duration" required>
-
-      <label for="description">Description</label>
-      <textarea id="description" name="description" placeholder="Enter internship description" required></textarea>
+      {{ form.as_p }}
 
       <button type="submit">Add Internship</button>
     </form>
   </div>
 
 </body>
+
 </html>
 {% endblock %}

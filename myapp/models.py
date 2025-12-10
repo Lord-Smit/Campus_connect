@@ -11,7 +11,20 @@ class Student(models.Model):
     role = models.CharField(max_length=10, default='student')
     roll_no = models.CharField(max_length=20, unique=True, null=True, blank=True)
     course = models.CharField(max_length=100, null=True, blank=True)
-    college = models.CharField(max_length=100,null=True, blank=True)
+    college = models.CharField(max_length=100, null=True, blank=True)
+    department = models.CharField(max_length=100, null=True, blank=True)
+    year = models.CharField(max_length=10, null=True, blank=True)
+    phone = models.CharField(max_length=15, null=True, blank=True)
+    
+    # New fields
+    dob = models.DateField(null=True, blank=True, verbose_name="Date of Birth")
+    gender = models.CharField(max_length=10, null=True, blank=True, choices=[('Male', 'Male'), ('Female', 'Female'), ('Other', 'Other')])
+    address = models.TextField(null=True, blank=True)
+    parent_name = models.CharField(max_length=100, null=True, blank=True, verbose_name="Parent/Guardian Name")
+    parent_contact = models.CharField(max_length=15, null=True, blank=True, verbose_name="Parent/Guardian Contact")
+    semester = models.CharField(max_length=10, null=True, blank=True)
+    admission_date = models.DateField(null=True, blank=True, verbose_name="Date of Admission")
+    profile_picture_url = models.URLField(max_length=500, null=True, blank=True, verbose_name="Profile Picture URL")
 
     def __str__(self):
         return self.name
@@ -27,6 +40,20 @@ class Faculty(models.Model):
     faculty_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     department = models.CharField(max_length=100, null=True, blank=True)
     designation = models.CharField(max_length=100, null=True, blank=True)
+    
+    # New Profile Fields
+    phone = models.CharField(max_length=15, null=True, blank=True)
+    office_location = models.CharField(max_length=100, null=True, blank=True, verbose_name="Office/Cabin")
+    qualification = models.CharField(max_length=200, null=True, blank=True, help_text="e.g. Ph.D. in Computer Science")
+    specialization = models.CharField(max_length=200, null=True, blank=True)
+    experience_years = models.IntegerField(null=True, blank=True, verbose_name="Experience (Years)")
+    date_of_joining = models.DateField(null=True, blank=True)
+    linkedin_url = models.URLField(max_length=500, null=True, blank=True, verbose_name="LinkedIn Profile")
+    profile_picture_url = models.URLField(max_length=500, null=True, blank=True)
+    gender = models.CharField(max_length=10, null=True, blank=True, choices=[('Male', 'Male'), ('Female', 'Female'), ('Other', 'Other')])
+    dob = models.DateField(null=True, blank=True, verbose_name="Date of Birth")
+    profile_completed = models.BooleanField(default=False, verbose_name="Profile Completed")
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_faculty', verbose_name="Created By")
 
     def __str__(self):
         return self.name
@@ -50,7 +77,9 @@ class AdminProfile(models.Model):
 # ----------------------------
 class Club(models.Model):
     name = models.CharField(max_length=100)
+    club_leader = models.CharField(max_length=100, blank=True, null=True)
     description = models.TextField(blank=True, null=True)
+    department = models.CharField(max_length=100, blank=True, null=True)
     created_by = models.ForeignKey(Faculty, on_delete=models.SET_NULL, null=True, related_name="clubs")
     status = models.CharField(max_length=50, blank=True, null=True)
 
@@ -61,15 +90,18 @@ class Club(models.Model):
 # ----------------------------
 # Event Model
 # ----------------------------
+
 class Event(models.Model):
-    name = models.CharField(max_length=100)
-    description = models.TextField(blank=True, null=True)
-    date = models.DateTimeField(blank=True, null=True)
-    created_by = models.ForeignKey(Faculty, on_delete=models.SET_NULL, null=True, related_name="events")
-    status = models.CharField(max_length=50, blank=True, null=True)
+    created_by = models.ForeignKey(Faculty, on_delete=models.CASCADE, null=True, blank=True)
+    event_name = models.CharField(max_length=255)
+    event_date = models.DateField()
+    event_time = models.TimeField()
+    event_venue = models.CharField(max_length=255)
+    event_description = models.TextField()
+
 
     def __str__(self):
-        return self.name
+        return self.event_name
 
 
 # ----------------------------
@@ -77,11 +109,40 @@ class Event(models.Model):
 # ----------------------------
 class Internship(models.Model):
     title = models.CharField(max_length=200)
+    company_name = models.CharField(max_length=200)
     description = models.TextField(blank=True, null=True)
+    duration = models.CharField(max_length=100, help_text="e.g., 3-6 months")
+    location = models.CharField(max_length=200, help_text="e.g., Remote, Bangalore")
+    stipend = models.CharField(max_length=100, blank=True, null=True, help_text="e.g., ₹15,000/month")
+    skills_required = models.TextField(help_text="Required skills/technologies")
+    deadline = models.DateField(help_text="Application deadline")
     faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name="internships")
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.title
+        return f"{self.title} - {self.company_name}"
+
+
+# ----------------------------
+# Internship Registration Model
+# ----------------------------
+class InternshipRegistration(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="internship_registrations")
+    internship = models.ForeignKey(Internship, on_delete=models.CASCADE, related_name="student_registrations")
+    phone = models.CharField(max_length=15)
+    email = models.EmailField()
+    cover_letter = models.TextField(help_text="Why are you interested in this internship?")
+    additional_notes = models.TextField(blank=True, null=True)
+    registered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('student', 'internship')
+
+    def __str__(self):
+        return f"{self.student.name} → {self.internship.title}"
+
+
+
 
 
 # ----------------------------
@@ -113,6 +174,37 @@ class StudentClubRegistration(models.Model):
 class StudentEventRegistration(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="event_registrations")
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="student_registrations")
+    phone = models.CharField(max_length=15, null=True, blank=True)
+    team_name = models.CharField(max_length=100, null=True, blank=True)
+    additional_notes = models.TextField(null=True, blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('student', 'event')
 
     def __str__(self):
         return f"{self.student.name} → {self.event.name}"
+
+
+# ----------------------------
+# Club Request Model
+# ----------------------------
+class ClubRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+    
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="club_requests")
+    club_name = models.CharField(max_length=100)
+    club_leader = models.CharField(max_length=100)
+    description = models.TextField()
+    department = models.CharField(max_length=100)
+    reason = models.TextField(help_text="Why do you want to start this club?")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    
+    def __str__(self):
+        return f"{self.club_name} - {self.student.name} ({self.status})"

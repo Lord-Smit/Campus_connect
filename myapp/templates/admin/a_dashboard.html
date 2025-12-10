@@ -4,116 +4,213 @@
 {% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Campus Connect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .page-header {
+            margin-bottom: 32px;
+        }
 
-    .main-content {
-      margin-left: 250px;
-      padding: 40px;
-      flex: 1;
-    }
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
 
-    .main-content h1 {
-      color: #1e3c72;
-      margin-bottom: 20px;
-    }
+        .page-header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
 
-    .cards {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
 
-.card {
-    background-color: #fff;
-    flex: 1 1 250px;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
+        .dashboard-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: block;
+            border: 1px solid #e5e7eb;
+        }
 
-.card a {
-    text-decoration: none;
-    color: #2c3e50;
-    display: block;
-}
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+            border-color: #1e3c72;
+        }
 
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 10px rgba(0,0,0,0.15);
-}
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 22px;
+        }
 
-.card i {
-    font-size: 36px;
-    margin-bottom: 15px;
-    color: #2c3e50;
-}
+        .icon-blue {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
 
-.card h3 {
-    margin-bottom: 10px;
-}
+        .icon-green {
+            background-color: #d1fae5;
+            color: #059669;
+        }
 
-.card p {
-    color: #7f8c8d;
-}
-  </style>
+        .icon-purple {
+            background-color: #e9d5ff;
+            color: #7c3aed;
+        }
+
+        .icon-orange {
+            background-color: #fed7aa;
+            color: #d97706;
+        }
+
+        .icon-red {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .card-content h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+
+        .card-content p {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .card-arrow {
+            margin-top: 12px;
+            color: #1e3c72;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dashboard-card:hover .card-arrow {
+            gap: 10px;
+        }
+
+        .card-arrow i {
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .dashboard-card:hover .card-arrow i {
+            transform: translateX(3px);
+        }
+    </style>
 </head>
-<body>
-  <div id="sidebar"></div>
-  <div class="main-content">
-    <h1>Welcome, Admin!</h1>
-    <div class="cards">
-        <div class="card">
-            <a href="{% url 'admin_faculty' %}">
-                <i class="fa-solid fa-briefcase"></i>
-                <h3>Manage Faculties</h3>
-                <p>View and manage Faculties</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'admin_approval' %}">
-                <i class="fa-solid fa-briefcase"></i>
-                <h3>Manage Approvals</h3>
-                <p>View and manage Events</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'admin_club' %}">
-                <i class="fa-solid fa-people-group"></i>
-                <h3>Clubs</h3>
-                <p>View clubs</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'admin_event' %}">
-                <i class="fa-solid fa-lightbulb"></i>
-                <h3>Events</h3>
-                <p>View Events</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'admin_internship' %}">
-                <i class="fa-solid fa-lightbulb"></i>
-                <h3>Internship</h3>
-                <p>View Internships</p>
-            </a>
-        </div>
-    </div>
-</div>
 
+<body>
+    <div class="page-header">
+        <h1>Welcome, Admin!</h1>
+        <p>Manage your campus activities and resources</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <a href="{% url 'admin_faculty' %}" class="dashboard-card">
+            <div class="card-icon icon-blue">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div class="card-content">
+                <h3>Manage Faculties</h3>
+                <p>View, add, edit and manage faculty members</p>
+            </div>
+            <div class="card-arrow">
+                View details <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'admin_approval' %}" class="dashboard-card">
+            <div class="card-icon icon-green">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div class="card-content">
+                <h3>Manage Approvals</h3>
+                <p>Review and approve pending requests</p>
+            </div>
+            <div class="card-arrow">
+                View details <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'admin_club' %}" class="dashboard-card">
+            <div class="card-icon icon-purple">
+                <i class="fa-solid fa-people-group"></i>
+            </div>
+            <div class="card-content">
+                <h3>Clubs</h3>
+                <p>Manage student clubs and activities</p>
+            </div>
+            <div class="card-arrow">
+                View details <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'admin_event' %}" class="dashboard-card">
+            <div class="card-icon icon-orange">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="card-content">
+                <h3>Events</h3>
+                <p>View and manage campus events</p>
+            </div>
+            <div class="card-arrow">
+                View details <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'admin_internship' %}" class="dashboard-card">
+            <div class="card-icon icon-red">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <div class="card-content">
+                <h3>Internships</h3>
+                <p>Manage internship opportunities</p>
+            </div>
+            <div class="card-arrow">
+                View details <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'admin_report' %}" class="dashboard-card">
+            <div class="card-icon icon-blue">
+                <i class="fa-solid fa-flag"></i>
+            </div>
+            <div class="card-content">
+                <h3>Report Issue</h3>
+                <p>View and address reported issues</p>
+            </div>
+            <div class="card-arrow">
+                View details <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+    </div>
 </body>
+
 </html>
 {% endblock %}

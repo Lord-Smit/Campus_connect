@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faculty Dashboard - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="f_style.css">
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Faculty Dashboard - Campus Connect</title>
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <link rel="stylesheet" href="{% static 'f_style.css' %}">
   <style>
     body {
       display: flex;
@@ -60,7 +60,7 @@
     <a href="{% url 'faculty_club' %}"><i class="fa-solid fa-people-group"></i> Clubs</a>
     <a href="{% url 'faculty_study_material' %}"><i class="fa-solid fa-book"></i> Study Material</a>
     <a href="{% url 'faculty_report' %}"><i class="fa-solid fa-exclamation-circle"></i> Report Issue</a>
-    <a href=""><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+     <a href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
   </div>
   <div class="content">
    {% block content %}

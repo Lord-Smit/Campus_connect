@@ -1,5 +1,4 @@
-{% extends 'base2.html' %}
-
+{% extends "base2.html" %}
 {% block title %}Faculty Profile - Campus Connect{% endblock %}
 {% block content %}
 <!DOCTYPE html>
@@ -7,178 +6,143 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faculty Profile - Campus Connect</title>
+  <title>Faculty Profile</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-  /* Common Reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-body {
-  display: flex;
-  background-color: #eef4ff;
-  min-height: 100vh;
-}
-
-
-/* Main Content */
-.main-content {
-  margin-left: 250px;
-  padding: 40px;
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* Profile Container */
-.profile-container {
-  width: 70%;
-  max-width: 800px;
-  background: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-/* Header */
-.profile-header {
-  background: linear-gradient(135deg, #1e3c72, #2a5298);
-  color: white;
-  padding: 30px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.profile-header img {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  object-fit: cover;
-}
-
-/* Details */
-.profile-details {
-  padding: 30px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.detail {
-  background: #f0f4ff;
-  padding: 20px;
-  border-radius: 12px;
-}
-
-.detail h3 {
-  font-size: 1rem;
-  margin-bottom: 8px;
-  color: #1e3c72;
-}
-
-.detail p {
-  font-size: 0.95rem;
-}
-
-.section-title {
-  grid-column: span 2;
-  font-size: 1.2rem;
-  margin-top: 20px;
-  color: #1e3c72;
-}
-
-/* Actions */
-.actions {
-  margin-top: 20px;
-  text-align: right;
-  padding: 0 30px 30px;
-}
-
-.btn {
-  background-color: #1e3c72;
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: background-color 0.3s ease;
-}
-
-.btn:hover {
-  background-color: #2a5298;
-}
-
-</style>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #eef4ff; min-height: 100vh; }
+    .main-content { margin: 0 auto; padding: 30px 20px; max-width: 1400px; }
+    .profile-wrapper { max-width: 1100px; margin: 0 auto; }
+    .profile-header { background: linear-gradient(135deg, #1e3c72, #2a5298); border-radius: 15px; padding: 40px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(30, 60, 114, 0.2); display: flex; align-items: center; gap: 30px; color: white; }
+    .profile-avatar { width: 120px; height: 120px; border-radius: 50%; border: 5px solid white; object-fit: cover; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+    .profile-info h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+    .profile-info .role { font-size: 16px; opacity: 0.9; margin-bottom: 10px; }
+    .profile-actions { margin-left: auto; }
+    .btn-edit { background: white; color: #1e3c72; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+    .btn-edit:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+    .content-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; margin-bottom: 25px; }
+    .info-card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); transition: transform 0.2s, box-shadow 0.2s; }
+    .info-card:hover { transform: translateY(-3px); box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1); }
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #eef4ff; }
+    .card-icon { width: 45px; height: 45px; background: #eef4ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #1e3c72; font-size: 20px; }
+    .card-header h2 { font-size: 20px; color: #1e3c72; font-weight: 700; }
+    .info-row { display: flex; padding: 15px 0; border-bottom: 1px solid #f5f5f5; }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { flex: 0 0 160px; font-weight: 600; color: #64748b; font-size: 14px; }
+    .info-value { flex: 1; color: #334155; font-size: 15px; }
+    .info-value a { color: #1e3c72; text-decoration: none; font-weight: 600; }
+    .info-value a:hover { text-decoration: underline; }
+    .full-width { grid-column: 1 / -1; }
+    .achievements-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .achievement-item { text-align: center; padding: 20px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .achievement-icon { width: 60px; height: 60px; margin: 0 auto 15px; background: #eef4ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1e3c72; font-size: 24px; }
+    .achievement-item h4 { font-size: 14px; color: #64748b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    .achievement-item p { font-size: 13px; color: #475569; line-height: 1.5; }
+    @media (max-width: 968px) { .main-content { margin-left: 0; padding: 20px; } .content-grid { grid-template-columns: 1fr; } .achievements-grid { grid-template-columns: repeat(2, 1fr); } .profile-header { flex-direction: column; text-align: center; } .profile-actions { margin-left: 0; } }
+    @media (max-width: 640px) { .achievements-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
-  <!-- Main Content -->
   <div class="main-content">
-    <div class="profile-container">
+    <div class="profile-wrapper">
       <div class="profile-header">
-        <img src="https://via.placeholder.com/100" alt="Faculty Picture">
-        <div>
-          <h2>Dr. John Smith</h2>
-          <p><i class="fa-solid fa-envelope"></i> johnsmith@university.com</p>
-          <p><i class="fa-solid fa-chalkboard-teacher"></i> Role: Faculty</p>
+        <img src="{% if faculty.profile_picture_url %}{{ faculty.profile_picture_url }}{% else %}https://via.placeholder.com/150{% endif %}" alt="Faculty" class="profile-avatar">
+        <div class="profile-info">
+          <h1>{{ faculty.name }}</h1>
+          <div class="role"><i class="fa-solid fa-chalkboard-teacher"></i> Faculty Member</div>
+          <div class="role"><i class="fa-solid fa-envelope"></i> {{ faculty.user.email }}</div>
+        </div>
+        <div class="profile-actions">
+          <a href="{% url "faculty_edit_profile" %}" class="btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit Profile</a>
         </div>
       </div>
-
-      <div class="profile-details">
-        <div class="section-title">Professional Info</div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-id-badge"></i> Employee ID</h3>
-          <p>FAC2023005</p>
+      <div class="content-grid">
+        <div class="info-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fa-solid fa-briefcase"></i></div>
+            <h2>Professional Information</h2>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Employee ID</div>
+            <div class="info-value">{{ faculty.faculty_id }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Department</div>
+            <div class="info-value">{{ faculty.department }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Designation</div>
+            <div class="info-value">{{ faculty.designation }}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Qualification</div>
+            <div class="info-value">{% if faculty.qualification %}{{ faculty.qualification }}{% else %}Not specified{% endif %}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Specialization</div>
+            <div class="info-value">{% if faculty.specialization %}{{ faculty.specialization }}{% else %}Not specified{% endif %}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Experience</div>
+            <div class="info-value">{% if faculty.experience_years %}{{ faculty.experience_years }} Years{% else %}Not specified{% endif %}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Office</div>
+            <div class="info-value">{% if faculty.office_location %}{{ faculty.office_location }}{% else %}Not specified{% endif %}</div>
+          </div>
         </div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-school"></i> Department</h3>
-          <p>Computer Science</p>
+        <div class="info-card">
+          <div class="card-header">
+            <div class="card-icon"><i class="fa-solid fa-user"></i></div>
+            <h2>Personal Information</h2>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Phone</div>
+            <div class="info-value">{% if faculty.phone %}{{ faculty.phone }}{% else %}Not specified{% endif %}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Date of Birth</div>
+            <div class="info-value">{% if faculty.dob %}{{ faculty.dob }}{% else %}Not specified{% endif %}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Gender</div>
+            <div class="info-value">{% if faculty.gender %}{{ faculty.gender|title }}{% else %}Not specified{% endif %}</div>
+          </div>
+          {% if faculty.linkedin_url %}
+          <div class="info-row">
+            <div class="info-label">LinkedIn</div>
+            <div class="info-value"><a href="{{ faculty.linkedin_url }}" target="_blank">View Profile <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+          </div>
+          {% endif %}
         </div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-briefcase"></i> Designation</h3>
-          <p>Assistant Professor</p>
+        <div class="info-card full-width">
+          <div class="card-header">
+            <div class="card-icon"><i class="fa-solid fa-trophy"></i></div>
+            <h2>Achievements & Contributions</h2>
+          </div>
+          <div class="achievements-grid">
+            <div class="achievement-item">
+              <div class="achievement-icon"><i class="fa-solid fa-file-alt"></i></div>
+              <h4>Publications</h4>
+              <p>Published 5 research papers in reputed journals</p>
+            </div>
+            <div class="achievement-item">
+              <div class="achievement-icon"><i class="fa-solid fa-users"></i></div>
+              <h4>Conferences</h4>
+              <p>Presented papers at 3 international conferences</p>
+            </div>
+            <div class="achievement-item">
+              <div class="achievement-icon"><i class="fa-solid fa-award"></i></div>
+              <h4>Awards</h4>
+              <p>Best Faculty Award 2023 in Computer Science Department</p>
+            </div>
+            <div class="achievement-item">
+              <div class="achievement-icon"><i class="fa-solid fa-lightbulb"></i></div>
+              <h4>Projects</h4>
+              <p>Guided 10+ student projects in AI and Cloud Computing</p>
+            </div>
+          </div>
         </div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-book"></i> Specialization</h3>
-          <p>Artificial Intelligence & Machine Learning</p>
-        </div>
-
-        <div class="section-title">Achievements & Contributions</div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-file-alt"></i> Publications</h3>
-          <p>Published 5 research papers in reputed journals.</p>
-        </div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-users"></i> Conferences</h3>
-          <p>Presented papers at 3 international conferences.</p>
-        </div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-trophy"></i> Awards</h3>
-          <p>Best Faculty Award 2023 in Computer Science Department.</p>
-        </div>
-
-        <div class="detail">
-          <h3><i class="fa-solid fa-lightbulb"></i> Projects</h3>
-          <p>Guided 10+ student projects in AI and Cloud Computing.</p>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn"><i class="fa-solid fa-pen"></i> Edit Profile</button>
       </div>
     </div>
   </div>

@@ -4,122 +4,339 @@
 {% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Internship Hub - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>Internships - Campus Connect</title>
   <style>
-    body {
-      background: #f0f6ff;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      padding: 30px;
+    .page-header {
+      margin-bottom: 32px;
     }
 
-    .container {
-      max-width: 800px;
-      margin: auto;
-      background: #fff;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    h2 {
-      text-align: center;
-      color: #1e3c72;
-      margin-bottom: 20px;
+    .page-header h1 i {
+      color: #2563eb;
     }
 
-    label {
+    .page-header p {
+      font-size: 15px;
+      color: #64748b;
+    }
+
+    /* Internships List */
+    .internships-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .internship-card {
+      background: white;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .internship-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, #059669 0%, #10b981 100%);
+    }
+
+    .internship-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .internship-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 16px;
+    }
+
+    .internship-info {
+      flex: 1;
+    }
+
+    .company-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .company-logo i {
+      font-size: 26px;
+      color: #059669;
+    }
+
+    .internship-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .company-name {
+      font-size: 15px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    .internship-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .meta-item i {
+      color: #94a3b8;
+      font-size: 15px;
+    }
+
+    .internship-desc {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      background: #f1f5f9;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .internship-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .deadline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #dc2626;
       font-weight: 600;
     }
 
-    select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #ccc;
+    .deadline i {
+      font-size: 14px;
+    }
+
+    .apply-btn {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: white;
+      padding: 10px 24px;
+      border: none;
       border-radius: 8px;
-      margin-bottom: 20px;
-      font-size: 1rem;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .internships {
-      display: none;
-      margin-top: 20px;
+    .apply-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
     }
 
-    .internship-item {
-      background: #f9f9f9;
-      padding: 15px;
-      margin-bottom: 10px;
-      border-left: 6px solid #0077b6;
-      border-radius: 8px;
+    /* Messages */
+    .messages {
+      margin-bottom: 24px;
     }
 
-    .internship-item a {
-      text-decoration: none;
-      color: #1e3c72;
-      font-weight: bold;
+    .message {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border-left: 4px solid #28a745;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+
+    .message.warning {
+      background: #fff3cd;
+      color: #856404;
+      border-left: 4px solid #ffc107;
+    }
+
+    .message i {
+      font-size: 18px;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .page-header h1 {
+        font-size: 24px;
+      }
+
+      .internship-header {
+        flex-direction: column-reverse;
+      }
+
+      .internship-meta {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .internship-footer {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .apply-btn {
+        width: 100%;
+        justify-content: center;
+      }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <h2><i class="fa-solid fa-briefcase"></i> Internship Hub</h2>
-    <label for="department">Select Your Department:</label>
-    <select id="department">
-      <option value="">-- Choose Department --</option>
-      <option value="cse">Computer Science</option>
-      <option value="ece">Electronics & Communication</option>
-      <option value="me">Mechanical Engineering</option>
-      <option value="ce">Civil Engineering</option>
-    </select>
 
-    <div class="internships" id="internships"></div>
+<body>
+  <div class="page-header">
+    <h1><i class="fa-solid fa-briefcase"></i>Internship Opportunities</h1>
+    <p>Find and apply for internships that match your skills</p>
   </div>
 
-  <script>
-    const internshipsData = {
-      cse: [
-        { title: 'Web Development Internship - CodeWave', link: '#' },
-        { title: 'Data Science Internship - AnalyticsPro', link: '#' }
-      ],
-      ece: [
-        { title: 'Embedded Systems Internship - ElectroTech', link: '#' },
-        { title: 'VLSI Design Internship - ChipMakers Inc.', link: '#' }
-      ],
-      me: [
-        { title: 'AutoCAD Internship - DesignMech', link: '#' },
-        { title: 'Thermal Engineering Internship - HeatWave', link: '#' }
-      ],
-      ce: [
-        { title: 'Structural Internship - BuildWise', link: '#' },
-        { title: 'Surveying Internship - GeoPro', link: '#' }
-      ]
-    };
+  <!-- Messages -->
+  {% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">
+      <i
+        class="fa-solid fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
 
-    const departmentSelect = document.getElementById('department');
-    const internshipsDiv = document.getElementById('internships');
-
-    departmentSelect.addEventListener('change', function () {
-      const selectedDept = this.value;
-      internshipsDiv.innerHTML = '';
-
-      if (internshipsData[selectedDept]) {
-        internshipsDiv.style.display = 'block';
-        internshipsData[selectedDept].forEach(item => {
-          internshipsDiv.innerHTML += `
-            <div class="internship-item">
-              <a href="${item.link}" target="_blank">${item.title}</a>
+  <div class="internships-list">
+    {% if internships %}
+    {% for internship in internships %}
+    <div class="internship-card">
+      <div class="internship-header">
+        <div class="internship-info">
+          <div class="internship-title">{{ internship.title }}</div>
+          <div class="company-name">{{ internship.company_name }}</div>
+          <div class="internship-meta">
+            <div class="meta-item">
+              <i class="fa-solid fa-calendar"></i>
+              <span>{{ internship.duration }}</span>
             </div>
-          `;
-        });
-      } else {
-        internshipsDiv.style.display = 'none';
-      }
-    });
-  </script>
+            <div class="meta-item">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>{{ internship.location }}</span>
+            </div>
+            {% if internship.stipend %}
+            <div class="meta-item">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+              <span>{{ internship.stipend }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="company-logo">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+      </div>
+      <div class="internship-desc">
+        {{ internship.description|truncatewords:30 }}
+      </div>
+      {% if internship.skills_required %}
+      <div class="internship-desc" style="font-size: 13px; margin-top: -8px; margin-bottom: 16px;">
+        <strong>Skills:</strong> {{ internship.skills_required }}
+      </div>
+      {% endif %}
+      <div class="internship-footer">
+        <div class="deadline">
+          <i class="fa-solid fa-clock"></i>
+          <span>Apply by: {{ internship.deadline|date:"M d, Y" }}</span>
+        </div>
+        <a href="{% url 'register_internship' internship.id %}" style="text-decoration: none;">
+          <button class="apply-btn">
+            <i class="fa-solid fa-paper-plane"></i>
+            Apply Now
+          </button>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="text-align: center; padding: 60px 20px; color: #64748b;">
+      <i class="fa-solid fa-inbox" style="font-size: 64px; margin-bottom: 20px; display: block; color: #cbd5e1;"></i>
+      <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 12px; color: #475569;">No Internships Available</h2>
+      <p style="font-size: 16px;">Check back later for new opportunities!</p>
+    </div>
+    {% endif %}
+  </div>
 </body>
+
 </html>
 {% endblock %}

@@ -20,8 +20,13 @@ urlpatterns = [
     path('admin/',views.admin, name="admin"),
     path('club/',views.club, name="club"),
     path('events/',views.events, name="events"),
+    path('events/<int:event_id>/', views.event_detail, name='event_detail'),
+    path('events/register/<int:event_id>/', views.register_event, name='register_event'),
     path('internships/',views.internships, name="internships"),
+    path('internships/register/<int:internship_id>/', views.register_internship, name='register_internship'),
     path('profile/',views.profile, name="profile"),
+    path('edit-profile/', views.edit_profile, name='edit_profile'),
+    path('request-club/', views.request_club, name='request_club'),
     path('logout/',views.logout, name="logout"),
     
     #faculty urls
@@ -40,6 +45,7 @@ urlpatterns = [
     path('f-add-study-material',views.f_add_smaterial, name="faculty_add_study_material"),
     path('f-list-study-material',views.f_list_smaterial, name="faculty_list_study_material"),
     path('faculty-profile',views.f_profile, name="faculty_profile"),
+    path('faculty-edit-profile/', views.faculty_edit_profile, name='faculty_edit_profile'),
     path('faculty-report',views.f_report, name="faculty_report"),
     
 
@@ -51,11 +57,14 @@ urlpatterns = [
     path('Admin-faculty',views.a_faculty, name="admin_faculty"),
   
     path('add-faculty', views.add_faculty, name='add_faculty'),
+    path('delete-faculty/<int:faculty_id>/', views.delete_faculty, name='delete_faculty'),
     path('Admin-list-faculty',views.a_list_faculty, name="admin_list_faculty"),
     path('Admin-approval',views.a_approval, name="admin_approval"),
     path('Admin-approvedapp',views.a_approvedapp, name="admin_approvedapp"),
     path('Admin-pendingapp',views.a_pendingapp, name="admin_pendingapp"),
     path('Admin-report',views.a_report, name="admin_report"),
+    path('approve-club-request/<int:request_id>/', views.approve_club_request, name='approve_club_request'),
+    path('reject-club-request/<int:request_id>/', views.reject_club_request, name='reject_club_request'),
     #path('admin_dash/',views.admin_dash ,name="admin_dash")
 
 
