@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Connect - Your College Hub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background shapes */
+    .bg-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .shape1 {
+      width: 400px;
+      height: 400px;
+      top: -150px;
+      left: -150px;
+      animation-delay: 0s;
+    }
+
+    .shape2 {
+      width: 300px;
+      height: 300px;
+      bottom: -100px;
+      right: -100px;
+      animation-delay: 3s;
+    }
+
+    .shape3 {
+      width: 250px;
+      height: 250px;
+      top: 40%;
+      left: -100px;
+      animation-delay: 6s;
+    }
+
+    .shape4 {
+      width: 200px;
+      height: 200px;
+      top: 20%;
+      right: -50px;
+      animation-delay: 9s;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      33% {
+        transform: translateY(-30px) rotate(120deg);
+      }
+
+      66% {
+        transform: translateY(30px) rotate(240deg);
+      }
+    }
+
+    /* Landing container */
+    .landing-container {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 56px 48px;
+      width: 100%;
+      max-width: 600px;
+      text-align: center;
+      animation: slideIn 0.8s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Logo animation */
+    .logo-container {
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      animation: pulse 2s ease-in-out infinite;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .logo i {
+      font-size: 48px;
+      color: white;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.08);
+      }
+    }
+
+    /* Text content */
+    .landing-header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      color: #1f2937;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .landing-header .tagline {
+      font-size: 15px;
+      color: #667eea;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      animation: fadeIn 1s ease-out 0.3s both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .landing-header p {
+      font-size: 16px;
+      color: #6b7280;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      animation: fadeIn 1s ease-out 0.6s both;
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+      animation: fadeIn 1s ease-out 0.9s both;
+    }
+
+    .feature {
+      background: #f9fafb;
+      padding: 16px 12px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .feature:hover {
+      background: white;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature i {
+      font-size: 24px;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .feature span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeIn 1s ease-out 1.2s both;
+    }
+
+    .btn {
+      padding: 16px 32px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      min-width: 160px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-primary:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+
+    .btn-secondary:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn i {
+      font-size: 18px;
+    }
+
+    .btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Footer text */
+    .footer-text {
+      margin-top: 32px;
+      font-size: 13px;
+      color: #9ca3af;
+      animation: fadeIn 1s ease-out 1.5s both;
+    }
+
+    .footer-text span {
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    /* Responsive design */
+    @media (max-width: 650px) {
+      .landing-container {
+        padding: 40px 32px;
+        margin: 20px;
+      }
+
+      .landing-header h1 {
+        font-size: 28px;
+      }
+
+      .logo {
+        width: 80px;
+        height: 80px;
+      }
+
+      .logo i {
+        font-size: 36px;
+      }
+
+      .features {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .landing-header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-shapes">
+    <div class="shape shape1"></div>
+    <div class="shape shape2"></div>
+    <div class="shape shape3"></div>
+    <div class="shape shape4"></div>
+  </div>
+
+  <div class="landing-container">
+    <div class="logo-container">
+      <div class="logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+    </div>
+
+    <div class="landing-header">
+      <div class="tagline">Campus Connect</div>
+      <h1>Your College Hub</h1>
+      <p>Streamline your college experience with a centralized platform for students, faculty, and admin. Access clubs,
+        events, study materials, mentorship, placements, and more!</p>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <i class="fa-solid fa-people-group"></i>
+        <span>Join Clubs</span>
+      </div>
+      <div class="feature">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Campus Events</span>
+      </div>
+      <div class="feature">
+        <i class="fa-solid fa-book-open"></i>
+        <span>Resources</span>
+      </div>
+      <div class="feature">
+        <i class="fa-solid fa-briefcase"></i>
+        <span>Internships</span>
+      </div>
+      <div class="feature">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <span>Mentorship</span>
+      </div>
+      <div class="feature">
+        <i class="fa-solid fa-users"></i>
+        <span>Community</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <a href="{% url 'login' %}" class="btn btn-primary">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>Sign In</span>
+      </a>
+      <a href="{% url 'student_signup' %}" class="btn btn-secondary">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Get Started</span>
+      </a>
+    </div>
+
+    <div class="footer-text">
+      Connecting students, faculty, and opportunities at <span>Campus Connect</span>
+    </div>
+  </div>
+
+  <script>
+    // Add subtle parallax effect on mouse move
+    document.addEventListener('mousemove', function (e) {
+      const shapes = document.querySelectorAll('.shape');
+      const x = e.clientX / window.innerWidth;
+      const y = e.clientY / window.innerHeight;
+
+      shapes.forEach((shape, index) => {
+        const speed = (index + 1) * 10;
+        const xMove = (x - 0.5) * speed;
+        const yMove = (y - 0.5) * speed;
+        shape.style.transform = `translate(${xMove}px, ${yMove}px)`;
+      });
+    });
+  </script>
+</body>
+
+</html>

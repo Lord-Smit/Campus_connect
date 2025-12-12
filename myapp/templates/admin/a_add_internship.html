@@ -1,0 +1,106 @@
+{% extends 'base3.html' %}
+
+{% block title %}Add Internship - Campus Connect{% endblock %}
+
+{% block content %}
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .page-header h2 {
+        font-size: 24px;
+        color: #1f2937;
+        margin-bottom: 10px;
+    }
+
+    form label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    form input,
+    form select,
+    form textarea {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
+        box-sizing: border-box;
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    form input:focus,
+    form textarea:focus {
+        border-color: #1e3c72;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background-color: #1e3c72;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.15s;
+        margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+        background-color: #2a5298;
+    }
+
+    .alert {
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .alert-error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+</style>
+
+<div class="form-container">
+    <div class="page-header">
+        <h2>Add New Internship</h2>
+        <p>Post a new internship opportunity for students</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn-submit">Post Internship</button>
+    </form>
+</div>
+{% endblock %}

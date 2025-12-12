@@ -1,0 +1,33 @@
+{% extends 'base2.html' %}
+
+{% block title %}Study Material - Campus Connect{% endblock %}
+
+{% block content %}
+<h2 class="section-title">
+  <i class="fa-solid fa-book-open"></i>
+  Study Material Management
+</h2>
+
+<div class="quick-actions">
+  <a href="{% url 'faculty_add_study_material' %}" class="action-card">
+    <i class="fa-solid fa-cloud-arrow-up"></i>
+    <span>Upload New Material</span>
+  </a>
+  <a href="{% url 'faculty_list_study_material' %}" class="action-card">
+    <i class="fa-solid fa-folder-open"></i>
+    <span>Manage Resources</span>
+  </a>
+</div>
+
+<div class="section-header"
+  style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+  <h2 class="section-title" style="margin-bottom:0; font-size: 20px;"><i class="fa-solid fa-info-circle"></i> Info</h2>
+</div>
+
+<div class="activity-list">
+  <div style="padding: 10px; color: #64748b;">
+    <p>Use "Upload New Material" to share notes, assignments, and slides.</p>
+    <p>Use "Manage Resources" to organized uploaded files.</p>
+  </div>
+</div>
+{% endblock %}

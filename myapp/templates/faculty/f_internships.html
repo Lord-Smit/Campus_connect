@@ -1,0 +1,33 @@
+{% extends 'base2.html' %}
+
+{% block title %}Internships Dashboard - Campus Connect{% endblock %}
+
+{% block content %}
+<h2 class="section-title">
+  <i class="fa-solid fa-briefcase"></i>
+  Internships Management
+</h2>
+
+<div class="quick-actions">
+  <a href="{% url 'faculty_add_internship' %}" class="action-card">
+    <i class="fa-solid fa-plus-circle"></i>
+    <span>Post New Internship</span>
+  </a>
+  <a href="{% url 'faculty_list_internship' %}" class="action-card">
+    <i class="fa-solid fa-list-check"></i>
+    <span>Manage Internships</span>
+  </a>
+</div>
+
+<div class="section-header"
+  style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+  <h2 class="section-title" style="margin-bottom:0; font-size: 20px;"><i class="fa-solid fa-info-circle"></i> Info</h2>
+</div>
+
+<div class="activity-list">
+  <div style="padding: 10px; color: #64748b;">
+    <p>Use "Post New Internship" to create new opportunities for students.</p>
+    <p>Use "Manage Internships" to view applicants and edit existing listings.</p>
+  </div>
+</div>
+{% endblock %}

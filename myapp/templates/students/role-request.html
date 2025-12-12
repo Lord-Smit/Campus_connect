@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Role Request - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background: #eef4ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 30px;
+    }
+
+    .container {
+      background: white;
+      max-width: 600px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 20px;
+    }
+
+    form label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    form select, form textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background: #1e3c72;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #16325c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2><i class="fa-solid fa-user-plus"></i> Role Upgrade Request</h2>
+    <form id="roleRequestForm">
+      <label for="requestedRole">Select Role You Want:</label>
+      <select id="requestedRole" required>
+        <option value="">-- Select Role --</option>
+        <option value="club_leader">Club Leader</option>
+        <option value="event_manager">Event Manager</option>
+        <option value="placement_coordinator">Placement Coordinator</option>
+      </select>
+
+      <label for="reason">Reason for Request:</label>
+      <textarea id="reason" placeholder="Explain why you should be given this role..." required></textarea>
+
+      <button type="submit">Submit Request</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('roleRequestForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const role = document.getElementById('requestedRole').value;
+      const reason = document.getElementById('reason').value;
+
+      if (role && reason) {
+        alert(`Your request for '${role}' has been submitted successfully.`);
+        window.location.href = 'student-dashboard.html';
+      } else {
+        alert('Please fill in all fields before submitting.');
+      }
+    });
+  </script>
+</body>
+</html>

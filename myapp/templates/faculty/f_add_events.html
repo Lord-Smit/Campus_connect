@@ -1,0 +1,116 @@
+{% extends 'base2.html' %}
+
+{% block title %}Add Event - Campus Connect (Updated){% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Event - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+   <style>
+ .main-content.form-page {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   min-height: 80vh;
+   padding: 20px;
+ }
+
+ form {
+   background-color: #fff;
+   padding: 30px;
+   border-radius: 10px;
+   max-width: 600px;
+   width: 100%;
+   box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+ }
+
+ form label {
+   display: block;
+   margin-bottom: 5px;
+   font-weight: bold;
+ }
+
+ form input, form select, form textarea {
+   width: 100%;
+   padding: 10px;
+   margin-bottom: 20px;
+   border-radius: 5px;
+   border: 1px solid #ccc;
+   box-sizing: border-box;
+ }
+
+ form button {
+   padding: 12px 25px;
+   background-color: #1e3c72;
+   color: #fff;
+   border: none;
+   border-radius: 5px;
+   cursor: pointer;
+   font-size: 16px;
+ }
+
+ form button:hover {
+   background-color: #2a5298;
+ }
+
+ /* Alert boxes */
+ .alert-messages {
+   margin-bottom: 20px;
+ }
+
+ .alert {
+   padding: 10px 15px;
+   border-radius: 5px;
+   margin-bottom: 10px;
+   font-size: 14px;
+   border: 1px solid;
+ }
+
+ .alert-success {
+   background-color: #d4edda;
+   color: #155724;
+   border-color: #c3e6cb;
+ }
+
+ .alert-error {
+   background-color: #f8d7da;
+   color: #721c24;
+   border-color: #f5c6cb;
+ }
+   </style>
+</head>
+
+<body>
+  <!-- Main Content -->
+
+   <div class="main-content form-page">
+    <form method="POST">
+        <h2 style="text-align:center; margin-bottom:20px;">Add Event (Updated)</h2>
+
+        <!-- Alert messages -->
+        {% if messages %}
+            <div class="alert-messages">
+                {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                        <div class="alert alert-success">{{ message }}</div>
+                    {% else %}
+                        <div class="alert alert-error">{{ message }}</div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% csrf_token %}
+
+        <!-- Render all form fields -->
+        {{ form.as_p }}
+
+        <button type="submit">Add Event</button>
+    </form>
+  </div>
+
+  {% endblock %}

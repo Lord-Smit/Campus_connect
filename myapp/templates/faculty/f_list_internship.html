@@ -1,0 +1,215 @@
+{% extends 'base2.html' %}
+
+{% block title %}List Internships - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Internships - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .main-content {
+      padding: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    table th,
+    table td {
+      padding: 16px 20px;
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    table td:first-child,
+    table th:first-child {
+      text-align: left;
+    }
+
+    table th {
+      background-color: #f9fafb;
+      color: #374151;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .internship-row {
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .internship-row:hover {
+      background-color: #f9fafb;
+      transform: scale(1.001);
+    }
+
+    table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .deadline-expired {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .deadline-active {
+      color: #374151;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #6b7280;
+      font-size: 16px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .add-btn-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background-color: #1e3c72;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+      font-size: 14px;
+    }
+
+    .add-btn:hover {
+      background-color: #2a5298;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Internships Management</h1>
+    </div>
+
+    <div class="add-btn-container">
+      <a href="{% url 'faculty_add_internship' %}" class="add-btn">
+        <i class="fa-solid fa-plus"></i>
+        Add Internship
+      </a>
+    </div>
+
+    {% if internships %}
+    <table cellspacing="0">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Company</th>
+          <th>Location</th>
+          <th>Stipend</th>
+          <th>Duration</th>
+          <th>Deadline</th>
+          <th>Posted By</th>
+          <th>Registrations</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for internship in internships %}
+        <tr class="internship-row">
+          <td>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <strong style="color: #1f2937;">{{ internship.title }}</strong>
+              {% if internship.description %}
+              <span style="font-size: 12px; color: #6b7280; line-height: 1.4;">
+                {{ internship.description|truncatewords:15 }}
+              </span>
+              {% endif %}
+            </div>
+          </td>
+          <td><strong style="color: #374151;">{{ internship.company_name }}</strong></td>
+          <td>
+            <i class="fa-solid fa-location-dot" style="color: #9ca3af; margin-right: 4px;"></i>
+            {{ internship.location }}
+          </td>
+          <td>
+            <span style="color: #059669; font-weight: 600;">
+              {% if internship.stipend %}
+              ₹{{ internship.stipend }}
+              {% else %}
+              Unpaid
+              {% endif %}
+            </span>
+          </td>
+          <td>
+            <i class="fa-regular fa-clock" style="color: #9ca3af; margin-right: 4px;"></i>
+            {{ internship.duration }}
+          </td>
+          <td>
+            <span class="{% if internship.deadline < today %}deadline-expired{% else %}deadline-active{% endif %}">
+              {{ internship.deadline|date:"M d, Y" }}
+            </span>
+          </td>
+          <td>
+            <span style="font-size: 13px; color: #6b7280;">
+              <i class="fa-solid fa-user-tie" style="margin-right: 4px;"></i>
+              {{ internship.faculty.name }}
+            </span>
+          </td>
+          <td>
+            <span
+              style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 12px;">
+              <i class="fa-solid fa-users" style="margin-right: 4px;"></i>
+              {{ internship.student_registrations.count }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="no-data">
+      <i class="fa-solid fa-briefcase"
+        style="font-size: 48px; margin-bottom: 16px; display: block; color: #d1d5db;"></i>
+      <p>No internships found. <a href="{% url 'faculty_add_internship' %}"
+          style="color: #1e3c72; font-weight:600;">Post your first internship</a></p>
+    </div>
+    {% endif %}
+  </main>
+</body>
+
+</html>
+{% endblock %}

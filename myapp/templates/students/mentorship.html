@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentorship - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f9ff;
+      padding: 40px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 30px;
+    }
+
+    .mentors-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .mentor-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .mentor-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .mentor-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: #dce6f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #1e3c72;
+      margin-bottom: 10px;
+    }
+
+    .mentor-name {
+      font-weight: 600;
+      color: #1e3c72;
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+    }
+
+    .mentor-semester {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .mentor-bio {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      background-color: #1e3c72;
+      color: white;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #2a5298;
+    }
+  </style>
+</head>
+<body>
+  <h1><i class="fa-solid fa-handshake-angle"></i> Mentorship Program</h1>
+
+  <div class="mentors-container">
+    <div class="mentor-card">
+      <div class="mentor-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+      <div class="mentor-name">Ritika Sharma</div>
+      <div class="mentor-semester">Semester 6 - CSE</div>
+      <div class="mentor-bio">Specializes in competitive programming and web development. Loves guiding juniors.</div>
+      <button class="btn">Request Mentorship</button>
+    </div>
+
+    <div class="mentor-card">
+      <div class="mentor-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+      <div class="mentor-name">Aarav Mehta</div>
+      <div class="mentor-semester">Semester 8 - IT</div>
+      <div class="mentor-bio">Placed in TCS Digital. Great at resume building, internships, and project guidance.</div>
+      <button class="btn">Request Mentorship</button>
+    </div>
+
+    <div class="mentor-card">
+      <div class="mentor-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+      <div class="mentor-name">Sneha Nair</div>
+      <div class="mentor-semester">Semester 5 - ECE</div>
+      <div class="mentor-bio">Passionate about IoT and embedded systems. Conducts hands-on sessions every month.</div>
+      <button class="btn">Request Mentorship</button>
+    </div>
+
+    <div class="mentor-card">
+      <div class="mentor-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+      <div class="mentor-name">Yuvraj Singh</div>
+      <div class="mentor-semester">Semester 7 - CSE</div>
+      <div class="mentor-bio">Expert in DSA and backend development. Has cracked GSoC and shares tips regularly.</div>
+      <button class="btn">Request Mentorship</button>
+    </div>
+  </div>
+</body>
+</html>

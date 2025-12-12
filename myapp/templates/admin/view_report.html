@@ -1,0 +1,332 @@
+{% extends 'base3.html' %}
+{% load static %}
+
+{% block title %}View Report - Campus Connect{% endblock %}
+
+{% block content %}
+<style>
+    .detail-container {
+        max-width: 800px;
+        margin: 20px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+    }
+
+    .detail-header {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .detail-header h2 {
+        font-size: 24px;
+        color: #1f2937;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        text-transform: capitalize;
+    }
+
+    .status-pending {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-in_progress {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-resolved {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .info-group {
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .info-value {
+        font-size: 16px;
+        color: #1f2937;
+    }
+
+    .description-box {
+        background-color: #f9fafb;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        line-height: 1.6;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #4b5563;
+        text-decoration: none;
+        margin-bottom: 20px;
+        font-weight: 500;
+        transition: color 0.15s;
+    }
+
+    .back-btn:hover {
+        color: #1f2937;
+    }
+
+    .actions {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: #1e3c72;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #2a5298;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+
+    .modal-header h3 {
+        font-size: 20px;
+        color: #1f2937;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #6b7280;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .form-select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .btn-update-submit {
+        width: 100%;
+        padding: 10px;
+        background-color: #1e3c72;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .btn-update-submit:hover {
+        background-color: #2a5298;
+    }
+</style>
+
+<div style="max-width: 800px; margin: 0 auto; padding: 0 20px;">
+    <a href="{% url 'admin_report' %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Reports
+    </a>
+</div>
+
+<div class="detail-container">
+    <div class="detail-header">
+        <h2>Report Details</h2>
+        <span class="status-badge status-{{ report.status }}">
+            {{ report.get_status_display }}
+        </span>
+    </div>
+
+    <div class="info-group">
+        <div class="info-label">Subject</div>
+        <div class="info-value" style="font-weight: 600; font-size: 18px;">{{ report.title }}</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="info-group">
+            <div class="info-label">Submitted By</div>
+            <div class="info-value">
+                {% if report.student %}
+                {{ report.student.name }} (Student)
+                {% elif report.faculty %}
+                {{ report.faculty.name }} (Faculty)
+                {% else %}
+                Unknown
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">Category</div>
+            <div class="info-value">{{ report.get_category_display }}</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">Submitted On</div>
+            <div class="info-value">{{ report.created_at|date:"F j, Y, g:i a" }}</div>
+        </div>
+
+        {% if report.resolved_at %}
+        <div class="info-group">
+            <div class="info-label">Resolved On</div>
+            <div class="info-value">{{ report.resolved_at|date:"F j, Y, g:i a" }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="info-group">
+        <div class="info-label">Description</div>
+        <div class="description-box">
+            {{ report.description|linebreaks }}
+        </div>
+    </div>
+
+    <div class="actions">
+        <!-- MODIFIED: Trigger Modal -->
+        <button class="btn btn-primary" onclick="openUpdateModal({{ report.id }}, '{{ report.status }}')">
+            <i class="fas fa-edit"></i> Update Status
+        </button>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div id="updateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Update Report Status</h3>
+            <button class="close-modal" onclick="closeUpdateModal()">&times;</button>
+        </div>
+        <form id="updateForm" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="statusSelect">Select New Status:</label>
+                <select name="status" id="statusSelect" class="form-select">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-update-submit">Update Status</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openUpdateModal(reportId, currentStatus) {
+        const modal = document.getElementById('updateModal');
+        const form = document.getElementById('updateForm');
+        const select = document.getElementById('statusSelect');
+
+        // Set the form action to the edit URL
+        form.action = `/edit-report/${reportId}/`;
+
+        // Set the current status
+        select.value = currentStatus;
+
+        modal.style.display = 'flex';
+    }
+
+    function closeUpdateModal() {
+        document.getElementById('updateModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function (event) {
+        const modal = document.getElementById('updateModal');
+        if (event.target == modal) {
+            closeUpdateModal();
+        }
+    }
+</script>
+{% endblock %}

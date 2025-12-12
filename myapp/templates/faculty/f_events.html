@@ -1,0 +1,33 @@
+{% extends 'base2.html' %}
+
+{% block title %}Events Dashboard - Campus Connect{% endblock %}
+
+{% block content %}
+<h2 class="section-title">
+  <i class="fa-solid fa-calendar-days"></i>
+  Events Management
+</h2>
+
+<div class="quick-actions">
+  <a href="{% url 'faculty_add_event' %}" class="action-card">
+    <i class="fa-solid fa-calendar-plus"></i>
+    <span>Create New Event</span>
+  </a>
+  <a href="{% url 'faculty_list_event' %}" class="action-card">
+    <i class="fa-solid fa-calendar-check"></i>
+    <span>Manage Events</span>
+  </a>
+</div>
+
+<div class="section-header"
+  style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+  <h2 class="section-title" style="margin-bottom:0; font-size: 20px;"><i class="fa-solid fa-info-circle"></i> Info</h2>
+</div>
+
+<div class="activity-list">
+  <div style="padding: 10px; color: #64748b;">
+    <p>Use "Create New Event" to schedule an event.</p>
+    <p>Use "Manage Events" to see registrations and update event details.</p>
+  </div>
+</div>
+{% endblock %}

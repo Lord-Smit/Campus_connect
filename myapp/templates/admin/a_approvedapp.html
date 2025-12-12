@@ -1,0 +1,78 @@
+{% extends 'base3.html' %}
+
+{% block title %}Approved Approvals - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approved Approvals - Campus Connect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 25px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .section h2 {
+      margin-bottom: 20px;
+      color: #151452;
+    }
+
+    .approved-item {
+      padding: 12px;
+      border-left: 5px solid #0e0b58;
+      margin-bottom: 12px;
+      background: #f9fff9;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+    }
+
+    .approved-item i {
+      color: #130948;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Approved Approvals</h1>
+
+  <div class="section">
+    <h2><i class="fas fa-check-circle"></i> Approved Requests</h2>
+
+    <div class="approved-item">
+      <i class="fas fa-user-check"></i> Faculty Registration: Prof. Suresh Patel - IT Department
+    </div>
+
+    <div class="approved-item">
+      <i class="fas fa-briefcase"></i> Internship: Neha Gupta - Data Science
+    </div>
+
+    <div class="approved-item">
+      <i class="fas fa-calendar-check"></i> Event: AI Workshop 2025
+    </div>
+  </div>
+
+</body>
+</html>
+{% endblock %}
