@@ -460,7 +460,7 @@ def f_add_smaterial(request):
             material.faculty = faculty
             material.save()
             messages.success(request, "Study Material added successfully!")
-            return redirect('faculty_list_smaterial')
+            return redirect('faculty_list_study_material')
         else:
             messages.error(request, "Please correct the errors below.")
     else:
@@ -493,7 +493,7 @@ def delete_smaterial(request, material_id):
         except StudyMaterial.DoesNotExist:
             messages.error(request, "Material not found.")
     
-    return redirect('faculty_list_smaterial')
+    return redirect('faculty_list_study_material')
 
 @login_required
 def edit_smaterial(request, material_id):
@@ -501,17 +501,17 @@ def edit_smaterial(request, material_id):
         material = StudyMaterial.objects.get(id=material_id)
         if material.faculty.user != request.user:
             messages.error(request, "Permission denied.")
-            return redirect('faculty_list_smaterial')
+            return redirect('faculty_list_study_material')
     except StudyMaterial.DoesNotExist:
         messages.error(request, "Material not found.")
-        return redirect('faculty_list_smaterial')
+        return redirect('faculty_list_study_material')
 
     if request.method == 'POST':
         form = StudyMaterialForm(request.POST, request.FILES, instance=material)
         if form.is_valid():
             form.save()
             messages.success(request, "Study Material updated successfully.")
-            return redirect('faculty_list_smaterial')
+            return redirect('faculty_list_study_material')
     else:
         form = StudyMaterialForm(instance=material)
     

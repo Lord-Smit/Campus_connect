@@ -524,8 +524,8 @@
         </a>
       </div>
       <div class="nav-item">
-        <a href="{% url 'faculty_list_smaterial' %}"
-          class="{% if request.resolver_match.url_name == 'faculty_list_smaterial' or request.resolver_match.url_name == 'faculty_add_study_material' or request.resolver_match.url_name == 'edit_smaterial' %}active{% endif %}">
+        <a href="{% url 'faculty_list_study_material' %}"
+          class="{% if request.resolver_match.url_name == 'faculty_list_study_material' or request.resolver_match.url_name == 'faculty_add_study_material' or request.resolver_match.url_name == 'edit_smaterial' %}active{% endif %}">
           <i class="fa-solid fa-book-open"></i>
           <span>Study Material</span>
         </a>

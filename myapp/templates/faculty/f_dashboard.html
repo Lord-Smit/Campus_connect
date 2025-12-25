@@ -43,44 +43,53 @@
             </div>
         </div>
 
-        <div class="stat-card blue">
-            <div class="stat-header">
-                <div class="stat-content">
-                    <h3>Events</h3>
-                    <div class="stat-value">{{ event_count }}</div>
-                    <div class="stat-label">Upcoming Events</div>
-                </div>
-                <div class="stat-icon blue">
-                    <i class="fa-solid fa-calendar-day"></i>
-                </div>
-            </div>
-        </div>
 
-        <div class="stat-card teal">
-            <div class="stat-header">
-                <div class="stat-content">
-                    <h3>Internships</h3>
-                    <div class="stat-value">{{ internship_count }}</div>
-                    <div class="stat-label">Active Listings</div>
-                </div>
-                <div class="stat-icon teal">
-                    <i class="fa-solid fa-briefcase"></i>
+        <a href="{% url 'faculty_list_event' %}" style="text-decoration: none; color: inherit;">
+            <div class="stat-card blue">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Events</h3>
+                        <div class="stat-value">{{ event_count }}</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
 
-        <div class="stat-card orange">
-            <div class="stat-header">
-                <div class="stat-content">
-                    <h3>Study Material</h3>
-                    <div class="stat-value">{{ material_count }}</div>
-                    <div class="stat-label">Resources Shared</div>
-                </div>
-                <div class="stat-icon orange">
-                    <i class="fa-solid fa-book-open"></i>
+
+        <a href="{% url 'faculty_list_internship' %}" style="text-decoration: none; color: inherit;">
+            <div class="stat-card teal">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Internships</h3>
+                        <div class="stat-value">{{ internship_count }}</div>
+                        <div class="stat-label">Active Listings</div>
+                    </div>
+                    <div class="stat-icon teal">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
+
+
+        <a href="{% url 'faculty_list_study_material' %}" style="text-decoration: none; color: inherit;">
+            <div class="stat-card orange">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Study Material</h3>
+                        <div class="stat-value">{{ material_count }}</div>
+                        <div class="stat-label">Resources Shared</div>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
     </div>
 
     <h2 class="section-title">
