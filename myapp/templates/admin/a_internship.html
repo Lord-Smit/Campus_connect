@@ -1,104 +1,160 @@
 {% extends 'base3.html' %}
+{% load static %}
 
 {% block title %}List Internships - Campus Connect{% endblock %}
+
 {% block content %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>List Internships - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-  .main-content {
-  margin-left: 250px;
-  padding: 40px;
-}
+  .internship-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+  }
 
   table {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
 
-table th, table td {
-  padding: 12px 15px;
-  text-align: left;
-  border-bottom: 1px solid #ddd;
-}
+  table th,
+  table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
 
-table th {
-  background-color: #1e3c72;
-  color: white;
-}
+  table th {
+    background-color: #1e3c72;
+    color: white;
+    font-weight: 600;
+  }
 
-table tr:hover {
-  background-color: #f1f1f1;
-}
-.action-btns button {
-      border: none;
-      padding: 6px 12px;
-      border-radius: 5px;
-      margin: 2px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      color: white;
-    }
-    .edit {
-      background: #076306;
-    }
-    .edit:hover {
-      background: #1aba0b;
-    }
-    .delete {
-      background: #dc3545;
-    }
-    .delete:hover {
-      background: #c82333;
-    }
+  table tr:hover {
+    background-color: #f8fafc;
+  }
+
+  .action-btns button,
+  .action-btns a {
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-right: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    color: white;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .edit {
+    background: #076306;
+  }
+
+  .edit:hover {
+    background: #1aba0b;
+  }
+
+  .delete {
+    background: #dc3545;
+  }
+
+  .delete:hover {
+    background: #c82333;
+  }
+
+  .badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    background-color: #e2e8f0;
+    color: #475569;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #64748b;
+  }
 </style>
-</head>
-<body>
-  <!-- Main Content -->
-  <main class="main-content">
-    <h1>List of Internships</h1>
-    <table border="1" cellpadding="10" cellspacing="0">
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Company</th>
-          <th>Duration</th>
-          <th>Deadline</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Web Development Intern</td>
-          <td>ABC Tech</td>
-          <td>3 months</td>
-          <td>2025-09-15</td>
-          <td class="action-btns">
-          <button class="edit"><i class="fas fa-edit"></i></button>
-          <button class="delete"><i class="fas fa-trash"></i></button>
+
+<div class="internship-container">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>Internships</h1>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Company</th>
+        <th>Created By</th>
+        <th>Duration</th>
+        <th>Deadline</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for internship in internships %}
+      <tr>
+        <td><strong>{{ internship.title }}</strong></td>
+        <td>{{ internship.company_name }}</td>
+        <td>
+          {% if internship.faculty %}
+          {{ internship.faculty.name }}
+          {% else %}
+          <span class="badge" style="background-color: #dbeafe; color: #1e40af;">Admin</span>
+          {% endif %}
         </td>
-        </tr>
-        <tr>
-          <td>Data Science Intern</td>
-          <td>XYZ Analytics</td>
-          <td>6 months</td>
-          <td>2025-09-30</td>
-          <td class="action-btns">
-          <button class="edit"><i class="fas fa-edit"></i></button>
-          <button class="delete"><i class="fas fa-trash"></i></button>
+        <td>{{ internship.duration }}</td>
+        <td>
+          <span class="badge">{{ internship.deadline }}</span>
         </td>
-        </tr>
-      </tbody>
-    </table>
-  </main>
-</body>
-</html>
+        <td class="action-btns">
+          <a href="{% url 'view_internship' internship.id %}" class="view" title="View Details"
+            style="background-color: #2142b0ff;">
+            <i class="fas fa-eye"></i> View
+          </a>
+          <button class="delete" onclick="deleteInternship({{ internship.id }})" title="Delete">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6">
+          <div class="empty-state">
+            <i class="fas fa-briefcase" style="font-size: 48px; margin-bottom: 10px; display: block;"></i>
+            <p>No internships found.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function deleteInternship(internshipId) {
+    if (confirm('Are you sure you want to delete this internship?')) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/delete-internship/${internshipId}/`;
+
+      const csrfInput = document.createElement('input');
+      csrfInput.type = 'hidden';
+      csrfInput.name = 'csrfmiddlewaretoken';
+      csrfInput.value = '{{ csrf_token }}';
+      form.appendChild(csrfInput);
+
+      document.body.appendChild(form);
+      form.submit();
+    }
+  }
+</script>
 {% endblock %}

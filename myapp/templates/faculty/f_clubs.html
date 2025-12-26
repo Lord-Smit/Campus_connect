@@ -1,106 +1,33 @@
 {% extends 'base2.html' %}
 
 {% block title %}Club Dashboard - Campus Connect{% endblock %}
+
 {% block content %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clubs Dashboard - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>
-   * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+<h2 class="section-title">
+  <i class="fa-solid fa-users"></i>
+  Club Management
+</h2>
 
-/* =======================
-   Body & Layout
-   ======================= */
-body {
-  display: flex;
-  background-color: #eef4ff;
-  min-height: 100vh;
-}
+<div class="quick-actions">
+  <a href="{% url 'faculty_add_club' %}" class="action-card">
+    <i class="fa-solid fa-user-plus"></i>
+    <span>Create New Club</span>
+  </a>
+  <a href="{% url 'faculty_list_club' %}" class="action-card">
+    <i class="fa-solid fa-users-rectangle"></i>
+    <span>Manage Clubs</span>
+  </a>
+</div>
 
+<div class="section-header"
+  style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+  <h2 class="section-title" style="margin-bottom:0; font-size: 20px;"><i class="fa-solid fa-info-circle"></i> Info</h2>
+</div>
 
-/* =======================
-   Main Content
-   ======================= */
-.main-content {
-  margin-left: 250px;
-  padding: 40px;
-}
-.main-content h1 {
-  color: #1e3c72;
-  margin-bottom: 20px;
-}
-.cards {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.card {
-    background-color: #fff;
-    flex: 1 1 250px;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card a {
-    text-decoration: none;
-    color: #1a1c1f;
-    display: block;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 10px rgba(0,0,0,0.15);
-}
-
-.card i {
-    font-size: 36px;
-    margin-bottom: 15px;
-    color: #14171b;
-}
-
-.card h3 {
-    margin-bottom: 10px;
-}
-
-.card p {
-    color: #858f90;
-}
-</style>
-</head>
-<body>
-  <!-- Main Content -->
-  <main class="main-content">
-    <h1>Clubs</h1>
-    <div class="cards">
-      <div class="card">
-        <a href="{% url 'faculty_add_club' %}">
-          <i class="fa-solid fa-plus"></i>
-          <h3>Add Club</h3>
-          <p>Create a new club</p>
-        </a>
-      </div>
-      <div class="card">
-        <a href="{% url 'faculty_list_club' %}">
-          <i class="fa-solid fa-list"></i>
-          <h3>List Clubs</h3>
-          <p>View all clubs</p>
-        </a>
-    </div>
-  </main>
-</body>
-</html>
+<div class="activity-list">
+  <div style="padding: 10px; color: #64748b;">
+    <p>Use "Create New Club" to start a new student organization.</p>
+    <p>Use "Manage Clubs" to view members and activities.</p>
+  </div>
+</div>
 {% endblock %}

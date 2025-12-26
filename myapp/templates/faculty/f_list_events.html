@@ -12,16 +12,23 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     .main-content {
-      margin-left: 250px;
-      padding: 20px;
+      padding: 0;
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
     .table-container {
       margin-bottom: 20px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
     }
 
     .page-header {
       margin-bottom: 32px;
+      text-align: center;
+      /* Center the header text */
     }
 
     .page-header h1 {
@@ -34,13 +41,6 @@
     .page-header p {
       color: #6b7280;
       font-size: 14px;
-    }
-
-    .table-container {
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-      overflow: hidden;
     }
 
     .table-header {
@@ -70,8 +70,15 @@
     table th,
     table td {
       padding: 16px 24px;
-      text-align: left;
+      text-align: center;
+      /* Center table data as requested */
       font-size: 14px;
+    }
+
+    table td:first-child,
+    table th:first-child {
+      text-align: left;
+      /* Keep title/name left aligned for readability */
     }
 
     table th {
@@ -142,8 +149,7 @@
     /* Responsive Design */
     @media (max-width: 768px) {
       .main-content {
-        margin-left: 0;
-        padding: 15px;
+        padding: 0;
       }
 
       .page-header h1 {

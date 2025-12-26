@@ -1,112 +1,240 @@
 {% extends 'base2.html' %}
 
 {% block title %}Faculty Dashboard - Campus Connect{% endblock %}
+
 {% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faculty Dashboard - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    .main-content {
-      margin-left: 250px;
-      padding: 40px;
-      flex: 1;
-    }
-
-    .main-content h1 {
-      color: #1e3c72;
-      margin-bottom: 20px;
-    }
-
-    .cards {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.card {
-    background-color: #fff;
-    flex: 1 1 250px;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card a {
-    text-decoration: none;
-    color: #2c3e50;
-    display: block;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 10px rgba(0,0,0,0.15);
-}
-
-.card i {
-    font-size: 36px;
-    margin-bottom: 15px;
-    color: #2c3e50;
-}
-
-.card h3 {
-    margin-bottom: 10px;
-}
-
-.card p {
-    color: #7f8c8d;
-}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - Campus Connect</title>
 </head>
+
 <body>
-  <div id="sidebar"></div>
-  <div class="main-content">
-    <h1>Welcome, Faculty!</h1>
-    <div class="cards">
-        <div class="card">
-            <a href="{% url 'faculty_internship' %}">
-                <i class="fa-solid fa-briefcase"></i>
-                <h3>Internships</h3>
-                <p>View and manage internships</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'faculty_event' %}">
-                <i class="fa-solid fa-briefcase"></i>
-                <h3>Events</h3>
-                <p>View and manage Events</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'faculty_club' %}">
-                <i class="fa-solid fa-people-group"></i>
-                <h3>Clubs</h3>
-                <p>View and manage clubs</p>
-            </a>
-        </div>
-        <div class="card">
-            <a href="{% url 'faculty_study_material' %}">
-                <i class="fa-solid fa-lightbulb"></i>
-                <h3>Study Material</h3>
-                <p>View and upload materials</p>
-            </a>
+    <div class="welcome-section">
+        <div class="welcome-content">
+            <h1>Welcome back, {{ faculty.name|default:'Professor' }}! 👋</h1>
+            <p>Manage your academic activities and student interactions</p>
         </div>
     </div>
-</div>
 
+    <!-- Stats Grid including Profile Completeness -->
+    <div class="stats-grid">
+        <!-- Profile Card -->
+        <div class="stat-card dark">
+            <div class="stat-header">
+                <div class="stat-content">
+                    <h3>Profile Status</h3>
+                    <div class="stat-value">{{ profile_completeness }}%</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-icon dark">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+            </div>
+            <!-- Progress Bar -->
+            <div
+                style="background: rgba(0,0,0,0.05); height: 6px; border-radius: 3px; margin-top: 15px; overflow: hidden;">
+                <div
+                    style="background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%); height: 100%; width: {{ profile_completeness }}%; border-radius: 3px;">
+                </div>
+            </div>
+        </div>
+
+
+        <a href="{% url 'faculty_list_event' %}" style="text-decoration: none; color: inherit;">
+            <div class="stat-card blue">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Events</h3>
+                        <div class="stat-value">{{ event_count }}</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+
+        <a href="{% url 'faculty_list_internship' %}" style="text-decoration: none; color: inherit;">
+            <div class="stat-card teal">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Internships</h3>
+                        <div class="stat-value">{{ internship_count }}</div>
+                        <div class="stat-label">Active Listings</div>
+                    </div>
+                    <div class="stat-icon teal">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+
+        <a href="{% url 'faculty_list_study_material' %}" style="text-decoration: none; color: inherit;">
+            <div class="stat-card orange">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Study Material</h3>
+                        <div class="stat-value">{{ material_count }}</div>
+                        <div class="stat-label">Resources Shared</div>
+                    </div>
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <h2 class="section-title">
+        <i class="fa-solid fa-bolt"></i>
+        Quick Actions
+    </h2>
+    <div class="quick-actions">
+        <a href="{% url 'faculty_add_internship' %}" class="action-card">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Post Internship</span>
+        </a>
+        <a href="{% url 'faculty_add_event' %}" class="action-card">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>Create Event</span>
+        </a>
+        <a href="{% url 'faculty_add_study_material' %}" class="action-card">
+            <i class="fa-solid fa-file-upload"></i>
+            <span>Upload Material</span>
+        </a>
+        <a href="{% url 'faculty_add_club' %}" class="action-card">
+            <i class="fa-solid fa-user-group"></i>
+            <span>Start Club</span>
+        </a>
+    </div>
+
+    <!-- Lists Section -->
+    <div
+        style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+
+        <!-- Recent Internships -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fa-solid fa-briefcase"></i> Recent
+                    Internships</h2>
+                <a href="{% url 'faculty_list_internship' %}"
+                    style="color: #1e3c72; text-decoration: none; font-weight: 600; font-size: 14px;">View All</a>
+            </div>
+            <div class="activity-list" style="padding: 0; overflow: hidden;">
+                {% if recent_internships %}
+                {% for internship in recent_internships %}
+                <div style="padding: 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;"
+                    onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div
+                            style="width: 40px; height: 40px; background: #e0f2fe; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #0284c7;">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0; color: #1e293b; font-size: 15px; font-weight: 600;">{{
+                                internship.title }}</h4>
+                            <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">{{ internship.company_name }} •
+                                {{ internship.deadline|date:"M d" }}</p>
+                        </div>
+                    </div>
+                    <span
+                        style="font-size: 13px; color: #64748b; background: #f1f5f9; padding: 4px 10px; border-radius: 20px;">{{
+                        internship.student_registrations.count }} Applicant{{
+                        internship.student_registrations.count|pluralize }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state" style="text-align: center; padding: 30px 20px;">
+                    <i class="fa-solid fa-briefcase" style="font-size: 32px; color: #e2e8f0; margin-bottom: 10px;"></i>
+                    <p style="color: #94a3b8; font-size: 14px;">No active internships.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Events -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fa-solid fa-calendar-check"></i> Upcoming
+                    Events</h2>
+                <a href="{% url 'faculty_list_event' %}"
+                    style="color: #1e3c72; text-decoration: none; font-weight: 600; font-size: 14px;">View All</a>
+            </div>
+            <div class="activity-list" style="padding: 0; overflow: hidden;">
+                {% if recent_events %}
+                {% for event in recent_events %}
+                <div style="padding: 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;"
+                    onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div
+                            style="width: 40px; height: 40px; background: #eff6ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2563eb;">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0; color: #1e293b; font-size: 15px; font-weight: 600;">{{
+                                event.event_name }}</h4>
+                            <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">{{ event.event_date|date:"M d"
+                                }} • {{ event.event_venue }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state" style="text-align: center; padding: 30px 20px;">
+                    <i class="fa-solid fa-calendar-xmark"
+                        style="font-size: 32px; color: #e2e8f0; margin-bottom: 10px;"></i>
+                    <p style="color: #94a3b8; font-size: 14px;">No upcoming events.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Study Materials -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 class="section-title" style="margin-bottom: 0;"><i class="fa-solid fa-book-open"></i> Recent
+                    Resources</h2>
+                <a href="{% url 'faculty_list_study_material' %}"
+                    style="color: #1e3c72; text-decoration: none; font-weight: 600; font-size: 14px;">View All</a>
+            </div>
+            <div class="activity-list" style="padding: 0; overflow: hidden;">
+                {% if recent_materials %}
+                {% for material in recent_materials %}
+                <div style="padding: 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;"
+                    onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <div
+                            style="width: 40px; height: 40px; background: #fff7ed; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #ea580c;">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0; color: #1e293b; font-size: 15px; font-weight: 600;">{{ material.title
+                                }}</h4>
+                            <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">View File</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-state" style="text-align: center; padding: 30px 20px;">
+                    <i class="fa-solid fa-folder-open"
+                        style="font-size: 32px; color: #e2e8f0; margin-bottom: 10px;"></i>
+                    <p style="color: #94a3b8; font-size: 14px;">No study materials.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+
+    </div>
 </body>
+
 </html>
 {% endblock %}

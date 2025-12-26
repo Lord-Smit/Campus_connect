@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Student, Faculty, Event, Club, ClubRequest, Internship, InternshipRegistration
+from .models import Student, Faculty, Event, Club, ClubRequest, Internship, InternshipRegistration, Report, StudyMaterial
 
 
 class StudentSignupForm(UserCreationForm):
@@ -36,11 +36,26 @@ class FacultySignupForm(forms.ModelForm):
     faculty_id = forms.CharField(max_length=20, required=True)
     department = forms.CharField(max_length=100, required=True)
     designation = forms.CharField(max_length=100, required=True)
-    date_of_joining = forms.DateField(required=True)
+    date_of_joining = forms.DateField(
+        required=True, 
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'})
+    )
 
     class Meta:
         model = Faculty
         fields = ['name', 'faculty_id', 'department', 'designation', 'date_of_joining']
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError("Username already exists.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("Email already registered.")
+        return email
 
     def save(self, commit=True):
         user = User.objects.create_user(
@@ -55,6 +70,31 @@ class FacultySignupForm(forms.ModelForm):
         faculty.profile_completed = False  # New faculty need to complete profile
         if commit:
             faculty.save()
+        return faculty
+
+
+class FacultyEditForm(forms.ModelForm):
+    email = forms.EmailField(required=True)
+    
+    class Meta:
+        model = Faculty
+        fields = ['name', 'faculty_id', 'department', 'designation', 'date_of_joining']
+        widgets = {
+             'date_of_joining': forms.DateInput(attrs={'type': 'date'}),
+        }
+        
+    def __init__(self, *args, **kwargs):
+        super(FacultyEditForm, self).__init__(*args, **kwargs)
+        if self.instance and self.instance.user:
+            self.fields['email'].initial = self.instance.user.email
+
+    def save(self, commit=True):
+        faculty = super(FacultyEditForm, self).save(commit=False)
+        if commit:
+            faculty.save()
+            if faculty.user:
+                faculty.user.email = self.cleaned_data['email']
+                faculty.user.save()
         return faculty
 
 
@@ -231,4 +271,48 @@ class FacultyProfileForm(forms.ModelForm):
             'dob': 'Date of Birth',
             'linkedin_url': 'LinkedIn Profile URL (Optional)',
             'profile_picture_url': 'Profile Picture URL (Optional)',
+        }
+
+
+class ReportForm(forms.ModelForm):
+    class Meta:
+        model = Report
+        fields = ['category', 'title', 'description']
+        widgets = {
+            'category': forms.Select(attrs={
+                'class': 'form-control',
+                'required': True
+            }),
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Brief summary of the issue',
+                'required': True
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 6,
+                'placeholder': 'Please describe what happened, steps to reproduce, etc.',
+                'required': True
+            }),
+        }
+        labels = {
+            'category': 'Issue Type',
+            'title': 'Subject',
+            'description': 'Detailed Description',
+        }
+
+
+class StudyMaterialForm(forms.ModelForm):
+    class Meta:
+        model = StudyMaterial
+        fields = ['title', 'department', 'file', 'description']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter title'}),
+            'department': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Computer Science'}),  # Or Select if choices are known
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Enter description'}),
+            'file': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'file': 'Upload File',
+            'department': 'Department'
         }

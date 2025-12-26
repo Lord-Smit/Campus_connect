@@ -1,5 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Issue - Campus Connect{% endblock %}
+
+{% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,7 +47,9 @@
       color: #1e3c72;
     }
 
-    input, select, textarea {
+    input,
+    select,
+    textarea {
       width: 100%;
       padding: 10px;
       margin-bottom: 20px;
@@ -64,42 +72,97 @@
       font-size: 1rem;
       cursor: pointer;
       transition: background-color 0.3s;
+      width: 100%;
     }
 
     .btn:hover {
       background-color: #2a5298;
     }
+
+    .alert {
+      padding: 12px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+
+    .alert-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert-warning {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+
+    .error-message {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: -15px;
+      margin-bottom: 15px;
+    }
   </style>
 </head>
+
 <body>
   <h1><i class="fa-solid fa-triangle-exclamation"></i> Report an Issue</h1>
 
   <div class="form-container">
-    <form id="reportForm">
-      <label for="issueType">Issue Type</label>
-      <select id="issueType" name="issueType" required>
-        <option value="">-- Select Issue Type --</option>
-        <option value="technical">Technical</option>
-        <option value="behavioral">Behavioral</option>
-        <option value="other">Other</option>
-      </select>
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
 
-      <label for="title">Title</label>
-      <input type="text" id="title" name="title" placeholder="Enter a short title" required>
+    <form method="POST" action="{% url 'student_report' %}">
+      {% csrf_token %}
 
-      <label for="description">Description</label>
-      <textarea id="description" name="description" placeholder="Describe the issue in detail..." required></textarea>
+      <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+      {{ form.category }}
+      {% if form.category.errors %}
+      <div class="error-message">{{ form.category.errors }}</div>
+      {% endif %}
+
+      <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+      {{ form.title }}
+      {% if form.title.errors %}
+      <div class="error-message">{{ form.title.errors }}</div>
+      {% endif %}
+
+      <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+      {{ form.description }}
+      {% if form.description.errors %}
+      <div class="error-message">{{ form.description.errors }}</div>
+      {% endif %}
 
       <button type="submit" class="btn">Submit Issue</button>
     </form>
   </div>
 
   <script>
-    document.getElementById('reportForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      alert('Issue submitted successfully! Our team will review it shortly.');
-      this.reset();
-    });
+    // Auto-hide success messages after 5 seconds
+    setTimeout(function () {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(function (alert) {
+        alert.style.transition = 'opacity 0.5s';
+        alert.style.opacity = '0';
+        setTimeout(function () {
+          alert.remove();
+        }, 500);
+      });
+    }, 5000);
   </script>
 </body>
+
 </html>
+{% endblock %}

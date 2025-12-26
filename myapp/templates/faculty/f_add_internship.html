@@ -11,85 +11,390 @@
   <title>Add Internship - Campus Connect</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    .main-content.form-page {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
+    .main-content {
+      padding: 40px 20px;
+      max-width: 800px;
+      margin: 0 auto;
     }
 
-    form {
-      background-color: #fff;
-      padding: 30px;
-      border-radius: 10px;
-      max-width: 600px;
-      width: 100%;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
     }
 
-    form label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: bold;
+    .page-header h1 {
+      font-size: 32px;
+      font-weight: 600;
+      color: #1e3c72;
+      margin-bottom: 8px;
     }
 
-    form input,
-    form select,
-    form textarea {
-      width: 100%;
-      padding: 10px;
-      margin-bottom: 20px;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-      box-sizing: border-box;
-    }
-
-    form button {
-      padding: 12px 25px;
-      background-color: #1e3c72;
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
+    .page-header p {
+      color: #6b7280;
       font-size: 16px;
     }
 
-    form button:hover {
-      background-color: #2a5298;
+    .form-container {
+      background-color: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .message-container {
+      margin-bottom: 20px;
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .message.success {
+      background-color: #d4edda;
+      color: #155724;
+      border-left: 4px solid #28a745;
+    }
+
+    .message.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+
+    .close-message:hover {
+      opacity: 1 !important;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    .required {
+      color: #dc2626;
+      margin-left: 2px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      box-sizing: border-box;
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #1e3c72;
+      box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    .form-group small {
+      display: block;
+      margin-top: 6px;
+      color: #6b7280;
+      font-size: 13px;
     }
 
     .errorlist {
       color: #dc2626;
       list-style: none;
       padding: 0;
-      margin: -10px 0 10px 0;
-      font-size: 14px;
+      margin: 8px 0 0 0;
+      font-size: 13px;
+    }
+
+    .errorlist li {
+      padding: 4px 0;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: #1e3c72;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: #2a5298;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(30, 60, 114, 0.2);
+    }
+
+    .btn-secondary {
+      background-color: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d1d5db;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-container {
+        padding: 24px;
+      }
+
+      .main-content {
+        padding: 20px 12px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <!-- Main Content -->
-  <div class="main-content form-page">
-    <form method="post">
-      {% csrf_token %}
-      <h1 style="text-align:center; color:#1e3c72; margin-bottom:20px;">Add Internship</h1>
+  <main class="main-content">
+    <div class="page-header">
+      <h1><i class="fa-solid fa-briefcase"></i> Add Internship Opportunity</h1>
+      <p>Post a new internship opportunity for students</p>
+    </div>
 
+    <div class="form-container">
       {% if messages %}
-      {% for message in messages %}
-      <div
-        style="padding: 10px; margin-bottom: 15px; border-radius: 5px; background-color: {% if message.tags == 'success' %}#d4edda{% elif message.tags == 'error' %}#f8d7da{% else %}#d1ecf1{% endif %}; color: {% if message.tags == 'success' %}#155724{% elif message.tags == 'error' %}#721c24{% else %}#0c5460{% endif %};">
-        {{ message }}
+      <div class="message-container" id="messageContainer">
+        {% for message in messages %}
+        {% if forloop.counter <= 3 %} <div
+          class="message {% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% endif %}"
+          data-message-id="{{ forloop.counter }}">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+            <i
+              class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+            <span>{{ message }}</span>
+          </div>
+          <button type="button" class="close-message" onclick="dismissMessage(this)"
+            style="background: none; border: none; color: inherit; cursor: pointer; padding: 0 8px; font-size: 18px; opacity: 0.7; transition: opacity 0.2s;">
+            <i class="fa-solid fa-times"></i>
+          </button>
       </div>
-      {% endfor %}
       {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
 
-      {{ form.as_p }}
+    <form method="post" id="internshipForm">
+      {% csrf_token %}
 
-      <button type="submit">Add Internship</button>
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">
+          Internship Title<span class="required">*</span>
+        </label>
+        {{ form.title }}
+        {% if form.title.errors %}
+        <ul class="errorlist">
+          {% for error in form.title.errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.company_name.id_for_label }}">
+          Company Name<span class="required">*</span>
+        </label>
+        {{ form.company_name }}
+        {% if form.company_name.errors %}
+        <ul class="errorlist">
+          {% for error in form.company_name.errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">
+          Description<span class="required">*</span>
+        </label>
+        {{ form.description }}
+        <small>Provide a detailed description of the internship role, responsibilities, and requirements</small>
+        {% if form.description.errors %}
+        <ul class="errorlist">
+          {% for error in form.description.errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.location.id_for_label }}">
+            Location<span class="required">*</span>
+          </label>
+          {{ form.location }}
+          {% if form.location.errors %}
+          <ul class="errorlist">
+            {% for error in form.location.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.duration.id_for_label }}">
+            Duration<span class="required">*</span>
+          </label>
+          {{ form.duration }}
+          {% if form.duration.errors %}
+          <ul class="errorlist">
+            {% for error in form.duration.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.stipend.id_for_label }}">
+            Stipend (Optional)
+          </label>
+          {{ form.stipend }}
+          <small>Leave empty if unpaid</small>
+          {% if form.stipend.errors %}
+          <ul class="errorlist">
+            {% for error in form.stipend.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.deadline.id_for_label }}">
+            Application Deadline<span class="required">*</span>
+          </label>
+          {{ form.deadline }}
+          {% if form.deadline.errors %}
+          <ul class="errorlist">
+            {% for error in form.deadline.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.skills_required.id_for_label }}">
+          Skills Required<span class="required">*</span>
+        </label>
+        {{ form.skills_required }}
+        <small>List the required skills and technologies (e.g., Python, Django, React)</small>
+        {% if form.skills_required.errors %}
+        <ul class="errorlist">
+          {% for error in form.skills_required.errors %}
+          <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <a href="{% url 'faculty_list_internship' %}" class="btn btn-secondary">
+          <i class="fa-solid fa-times"></i>
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-check"></i>
+          Add Internship
+        </button>
+      </div>
     </form>
-  </div>
+    </div>
+  </main>
 
+  <script>
+    // Set minimum date for deadline to today
+    document.addEventListener('DOMContentLoaded', function () {
+      const deadlineInput = document.querySelector('input[type="date"]');
+      if (deadlineInput) {
+        const today = new Date().toISOString().split('T')[0];
+        deadlineInput.setAttribute('min', today);
+      }
+
+      // Auto-dismiss success messages after 5 seconds
+      const messages = document.querySelectorAll('.message.success');
+      messages.forEach(function (message) {
+        setTimeout(function () {
+          message.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          message.style.opacity = '0';
+          message.style.transform = 'translateY(-10px)';
+          setTimeout(function () {
+            message.remove();
+          }, 500);
+        }, 5000);
+      });
+    });
+
+    // Function to dismiss message manually
+    function dismissMessage(button) {
+      const message = button.closest('.message');
+      message.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      message.style.opacity = '0';
+      message.style.transform = 'translateX(20px)';
+      setTimeout(function () {
+        message.remove();
+      }, 300);
+    }
+  </script>
 </body>
 
 </html>

@@ -1,131 +1,172 @@
 {% extends 'base2.html' %}
 
 {% block title %}Report Issue - Campus Connect{% endblock %}
+
 {% block content %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Report Issue - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-  /* =======================
-   Global Reset
-   ======================= */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+  .main-content {
+    padding: 0;
+    max-width: 800px;
+    margin: 0 auto;
+  }
 
-/* =======================
-   Body & Layout
-   ======================= */
-body {
-  display: flex;
-  background-color: #eef4ff;
-  min-height: 100vh;
-}
+  .page-header {
+    margin-bottom: 32px;
+    text-align: center;
+  }
 
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 8px;
+  }
 
-/* =======================
-   Main Content
-   ======================= */
-.main-content {
-  margin-left: 250px;
-  padding: 40px;
-}
+  .page-header p {
+    color: #6b7280;
+    font-size: 14px;
+  }
 
-/* Center form */
-.main-content.form-page {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-}
+  .form-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    padding: 32px;
+  }
 
-/* =======================
-   Form
-   ======================= */
-form {
-  background-color: #fff;
-  padding: 30px;
-  border-radius: 10px;
-  max-width: 600px;
-  width: 100%;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
+  .form-group {
+    margin-bottom: 24px;
+  }
 
-form label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: bold;
-  color: #1e3c72;
-}
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #374151;
+    font-size: 14px;
+  }
 
-form input, form select, form textarea {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 20px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-  box-sizing: border-box;
-}
+  .form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    font-size: 15px;
+    color: #1f2937;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    background-color: #f9fafb;
+  }
 
-form textarea {
-  height: 120px;
-  resize: vertical;
-}
+  .form-control:focus {
+    outline: none;
+    border-color: #1e3c72;
+    box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+    background-color: white;
+  }
 
-form button {
-  padding: 12px 25px;
-  background-color: #1e3c72;
-  color: #fff;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: 0.3s;
-}
+  textarea.form-control {
+    min-height: 150px;
+    resize: vertical;
+  }
 
-form button:hover {
-  background-color: #2a5298;
-}
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(30, 60, 114, 0.2);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
 </style>
-</head>
-<body>
-  <!-- Main Content -->
-  <div class="main-content form-page">
-    <form id="reportForm">
-      <h1 style="text-align:center; color:#1e3c72; margin-bottom:20px;"><i class="fa-solid fa-triangle-exclamation"></i> Report Issue</h1>
 
-      <label for="issueType">Issue Type</label>
-      <select id="issueType" name="issueType" required>
-        <option value="">-- Select Issue Type --</option>
-        <option value="technical">Technical</option>
-        <option value="behavioral">Behavioral</option>
-        <option value="other">Other</option>
-      </select>
+<div class="main-content">
+  <div class="page-header">
+    <h1>Report an Issue</h1>
+    <p>Encountered a problem? Let us know and we'll fix it.</p>
+  </div>
 
-      <label for="title">Title</label>
-      <input type="text" id="title" name="title" placeholder="Enter a short title" required>
+  {% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }}"
+    style="padding: 12px; margin-bottom: 20px; border-radius: 8px; background-color: {% if message.tags == 'success' %}#d4edda{% elif message.tags == 'error' %}#f8d7da{% else %}#fff3cd{% endif %}; color: {% if message.tags == 'success' %}#155724{% elif message.tags == 'error' %}#721c24{% else %}#856404{% endif %}; border: 1px solid {% if message.tags == 'success' %}#c3e6cb{% elif message.tags == 'error' %}#f5c6cb{% else %}#ffeeba{% endif %};">
+    {{ message }}
+  </div>
+  {% endfor %}
+  {% endif %}
 
-      <label for="description">Description</label>
-      <textarea id="description" name="description" placeholder="Describe the issue in detail..." required></textarea>
+  <div class="form-card">
+    <form method="POST" action="{% url 'faculty_report' %}">
+      {% csrf_token %}
 
-      <button type="submit">Submit Issue</button>
+      <div class="form-group">
+        {{ form.category.label_tag }}
+        {{ form.category }}
+        {% if form.category.errors %}
+        <div class="error-message">{{ form.category.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        {{ form.title.label_tag }}
+        {{ form.title }}
+        {% if form.title.errors %}
+        <div class="error-message">{{ form.title.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        {{ form.description.label_tag }}
+        {{ form.description }}
+        {% if form.description.errors %}
+        <div class="error-message">{{ form.description.errors }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn-submit">
+        <i class="fa-solid fa-paper-plane"></i>
+        Submit Report
+      </button>
     </form>
   </div>
-  <script>
-    document.getElementById('reportForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      alert('Issue submitted successfully! Our team will review it shortly.');
-      this.reset();
-    });
-  </script>
+</div>
 
-</body>
-</html>
+<style>
+  .error-message {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 5px;
+  }
+</style>
+
+<script>
+  // Auto-hide success messages after 5 seconds
+  setTimeout(function () {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function (alert) {
+      alert.style.transition = 'opacity 0.5s';
+      alert.style.opacity = '0';
+      setTimeout(function () {
+        alert.remove();
+      }, 500);
+    });
+  }, 5000);
+</script>
 {% endblock %}

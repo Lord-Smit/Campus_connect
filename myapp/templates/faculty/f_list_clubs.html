@@ -4,19 +4,22 @@
 {% block content %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>List Clubs - Campus Connect</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-   <style>
+  <style>
     .main-content {
-      margin-left: 250px;
-      padding: 20px;
+      padding: 0;
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
     .page-header {
       margin-bottom: 32px;
+      text-align: center;
     }
 
     .page-header h1 {
@@ -65,8 +68,14 @@
     table th,
     table td {
       padding: 16px 24px;
-      text-align: left;
+      text-align: center;
+      /* Center table data */
       font-size: 14px;
+    }
+
+    table td:first-child,
+    table th:first-child {
+      text-align: left;
     }
 
     table th {
@@ -137,8 +146,7 @@
     /* Responsive Design */
     @media (max-width: 768px) {
       .main-content {
-        margin-left: 0;
-        padding: 15px;
+        padding: 0;
       }
 
       .page-header h1 {
@@ -192,6 +200,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="main-content">
     <div class="page-header">
@@ -213,33 +222,34 @@
         </a>
       </div>
       <table>
-      <thead>
-        <tr>
-          <th>Club Name</th>
-          <th>Club Leader</th>
-          <th>Description</th>
-          <th>Department</th>
-          <th>Created By</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for club in clubs %}
-        <tr>
-          <td>{{ club.name }}</td>
-          <td>{{ club.club_leader|default:"—" }}</td>
-          <td>{{ club.description|default:"—" }}</td>
-          <td>{{ club.department|default:"—" }}</td>
-          <td>{{ club.created_by.user.username|default:"N/A" }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="5" style="text-align: center;">No clubs found.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        <thead>
+          <tr>
+            <th>Club Name</th>
+            <th>Club Leader</th>
+            <th>Description</th>
+            <th>Department</th>
+            <th>Created By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for club in clubs %}
+          <tr>
+            <td>{{ club.name }}</td>
+            <td>{{ club.club_leader|default:"—" }}</td>
+            <td>{{ club.description|default:"—" }}</td>
+            <td>{{ club.department|default:"—" }}</td>
+            <td>{{ club.created_by.user.username|default:"N/A" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center;">No clubs found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 </body>
+
 </html>
 {% endblock %}

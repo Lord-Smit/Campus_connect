@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 
 # ----------------------------
@@ -116,7 +117,7 @@ class Internship(models.Model):
     stipend = models.CharField(max_length=100, blank=True, null=True, help_text="e.g., ₹15,000/month")
     skills_required = models.TextField(help_text="Required skills/technologies")
     deadline = models.DateField(help_text="Application deadline")
-    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name="internships")
+    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name="internships", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -150,8 +151,11 @@ class InternshipRegistration(models.Model):
 # ----------------------------
 class StudyMaterial(models.Model):
     title = models.CharField(max_length=200)
-    content = models.TextField(blank=True, null=True)
+    department = models.CharField(max_length=100, default='General')
+    file = models.FileField(upload_to='study_materials/', blank=True, null=True)
+    description = models.TextField(blank=True, null=True)
     faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name="study_materials")
+    created_at = models.DateTimeField(default=timezone.now)
 
     def __str__(self):
         return self.title
@@ -208,3 +212,51 @@ class ClubRequest(models.Model):
     
     def __str__(self):
         return f"{self.club_name} - {self.student.name} ({self.status})"
+
+
+# ----------------------------
+# Report Issue Model
+# ----------------------------
+class Report(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('resolved', 'Resolved'),
+        ('in_progress', 'In Progress'),
+    ]
+    
+    CATEGORY_CHOICES = [
+        ('technical', 'Technical Glitch'),
+        ('content', 'Content Error'),
+        ('access', 'Access/Permission Issue'),
+        ('suggestion', 'Feature Suggestion'),
+        ('behavioral', 'Behavioral'),
+        ('other', 'Other'),
+    ]
+    
+    REPORTER_TYPE_CHOICES = [
+        ('student', 'Student'),
+        ('faculty', 'Faculty'),
+    ]
+    
+    # Reporter Information
+    reporter_type = models.CharField(max_length=20, choices=REPORTER_TYPE_CHOICES)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, null=True, blank=True, related_name="reports")
+    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, null=True, blank=True, related_name="reports")
+    
+    # Report Details
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES)
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    
+    def __str__(self):
+        reporter_name = self.student.name if self.student else (self.faculty.name if self.faculty else "Unknown")
+        return f"{self.title} - {reporter_name} ({self.status})"
+    
+    class Meta:
+        ordering = ['-created_at']

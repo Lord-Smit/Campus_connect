@@ -1,107 +1,33 @@
 {% extends 'base2.html' %}
 
 {% block title %}Study Material - Campus Connect{% endblock %}
+
 {% block content %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Material - Campus Connect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<style>
-  * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+<h2 class="section-title">
+  <i class="fa-solid fa-book-open"></i>
+  Study Material Management
+</h2>
 
-/* =======================
-   Body & Layout
-   ======================= */
-body {
-  display: flex;
-  background-color: #eef4ff;
-  min-height: 100vh;
-}
+<div class="quick-actions">
+  <a href="{% url 'faculty_add_study_material' %}" class="action-card">
+    <i class="fa-solid fa-cloud-arrow-up"></i>
+    <span>Upload New Material</span>
+  </a>
+  <a href="{% url 'faculty_list_study_material' %}" class="action-card">
+    <i class="fa-solid fa-folder-open"></i>
+    <span>Manage Resources</span>
+  </a>
+</div>
 
+<div class="section-header"
+  style="margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+  <h2 class="section-title" style="margin-bottom:0; font-size: 20px;"><i class="fa-solid fa-info-circle"></i> Info</h2>
+</div>
 
-/* =======================
-   Main Content
-   ======================= */
-.main-content {
-  margin-left: 250px;
-  padding: 40px;
-}
-.main-content h1 {
-  color: #1e3c72;
-  margin-bottom: 20px;
-}
-.cards {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.card {
-    background-color: #fff;
-    flex: 1 1 250px;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card a {
-    text-decoration: none;
-    color: #1a1c1f;
-    display: block;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 10px rgba(0,0,0,0.15);
-}
-
-.card i {
-    font-size: 36px;
-    margin-bottom: 15px;
-    color: #14171b;
-}
-
-.card h3 {
-    margin-bottom: 10px;
-}
-
-.card p {
-    color: #858f90;
-}
-</style>
-</head>
-<body>
-  <!-- Main Content -->
-  <div class="main-content">
-    <h1>Study Material</h1>
-    <div class="cards">
-      <div class="card">
-        <a href="{% url 'faculty_add_study_material' %}">
-          <i class="fa-solid fa-plus"></i>
-          <h3>Add Study Material</h3>
-          <p>Upload new material</p>
-        </a>
-      </div>
-      <div class="card">
-        <a href="{% url 'faculty_list_study_material' %}">
-          <i class="fa-solid fa-list"></i>
-          <h3>List Study Materials</h3>
-          <p>View all uploaded</p>
-        </a>
-      </div>
-    </div>
+<div class="activity-list">
+  <div style="padding: 10px; color: #64748b;">
+    <p>Use "Upload New Material" to share notes, assignments, and slides.</p>
+    <p>Use "Manage Resources" to organized uploaded files.</p>
   </div>
-</body>
-</html>
+</div>
 {% endblock %}

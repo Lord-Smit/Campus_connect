@@ -6,8 +6,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
-from .forms import StudentSignupForm, FacultySignupForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm
-from .models import Student, Faculty, AdminProfile, Event, Club, ClubRequest, Internship, InternshipRegistration, StudentEventRegistration
+from .forms import StudentSignupForm, FacultySignupForm, FacultyEditForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm, ReportForm, StudyMaterialForm
+from .models import Student, Faculty, AdminProfile, Event, Club, ClubRequest, Internship, InternshipRegistration, StudentEventRegistration, StudyMaterial, Report
 from django.utils import timezone 
 
 
@@ -39,11 +39,14 @@ def add_faculty(request):
     if request.method == 'POST':
         form = FacultySignupForm(request.POST)
         if form.is_valid():
-            faculty = form.save()
-            faculty.created_by = request.user
-            faculty.save()
-            messages.success(request, "Faculty added successfully!")
-            return redirect('add_faculty')
+            try:
+                faculty = form.save()
+                faculty.created_by = request.user
+                faculty.save()
+                messages.success(request, "Faculty added successfully!")
+                return redirect('add_faculty')
+            except Exception as e:
+                messages.error(request, f"Error creating faculty: {str(e)}")
     else:
         form = FacultySignupForm()
     return render(request, 'admin/add-faculty.html', {'form': form})
@@ -235,10 +238,101 @@ def request_club(request):
     
     return render(request, 'students/request_club.html', {'form': form}) 
 
+
+@login_required
+def student_report(request):
+    """Student view to submit issue reports"""
+    try:
+        student = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect('student_dash')
+    
+    if request.method == 'POST':
+        form = ReportForm(request.POST)
+        if form.is_valid():
+            report = form.save(commit=False)
+            report.reporter_type = 'student'
+            report.student = student
+            report.save()
+            messages.success(request, "Thank you for your report! Our administrative team has been notified.")
+            return redirect('student_report')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = ReportForm()
+    
+    return render(request, 'students/report.html', {'form': form})
+ 
+
 #faculty views
 
-def  f_dash(request):
-    return render(request , 'faculty/f_dashboard.html')
+@login_required
+def f_dash(request):
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        faculty = None
+        
+    # Calculate Profile Completeness
+    completeness = 0
+    if faculty:
+        # Define fields to check for completeness
+        # Basic fields (always present): name, faculty_id, department, designation (4)
+        # Detailed fields: phone, office_location, qualification, specialization, experience_years, linkedin_url, dob, gender, profile_picture_url (9)
+        # Total = 13 (approx)
+        
+        # Let's count non-empty fields
+        fields_to_check = [
+            'name', 'faculty_id', 'department', 'designation',
+            'phone', 'office_location', 'qualification', 'specialization', 
+            'experience_years', 'linkedin_url', 'dob', 'gender', 'profile_picture_url'
+        ]
+        
+        filled_count = 0
+        for field in fields_to_check:
+            val = getattr(faculty, field, None)
+            if val:
+                filled_count += 1
+        
+        if len(fields_to_check) > 0:
+            completeness = int((filled_count / len(fields_to_check)) * 100)
+
+    # Fetch Recent Activities (Posted by this faculty)
+    if faculty:
+        recent_internships = Internship.objects.filter(faculty=faculty).order_by('-created_at')[:3]
+        recent_events = Event.objects.filter(created_by=faculty).order_by('-event_date')[:3]
+        # StudyMaterial doesn't have a timestamp, just showing recent IDs
+        recent_materials = StudyMaterial.objects.filter(faculty=faculty).order_by('-id')[:3]
+        
+        # Counts for stats
+        internship_count = Internship.objects.filter(faculty=faculty).count()
+        event_count = Event.objects.filter(created_by=faculty).count()
+        club_count = Club.objects.filter(created_by=faculty).count()
+        material_count = StudyMaterial.objects.filter(faculty=faculty).count()
+    else:
+        recent_internships = []
+        recent_events = []
+        recent_materials = []
+        internship_count = 0
+        event_count = 0
+        club_count = 0
+        material_count = 0
+
+    context = {
+        'faculty': faculty,
+        'profile_completeness': completeness,
+        'recent_internships': recent_internships,
+        'recent_events': recent_events,
+        'recent_materials': recent_materials,
+        'internship_count': internship_count,
+        'event_count': event_count,
+        'club_count': club_count,
+        'material_count': material_count,
+    }
+
+    return render(request, 'faculty/f_dashboard.html', context)
+
 
 def  f_club(request):
     return render(request , 'faculty/f_clubs.html')
@@ -305,20 +399,28 @@ def  f_intern(request):
 
 @login_required
 def f_add_intern(request):
-    try:
-        faculty = Faculty.objects.get(user=request.user)
-    except Faculty.DoesNotExist:
-        faculty = None
-
     if request.method == "POST":
+        # Only check faculty existence when submitting
+        try:
+            faculty = Faculty.objects.get(user=request.user)
+        except Faculty.DoesNotExist:
+            messages.error(request, "Faculty profile not found. Please contact admin.")
+            return redirect("faculty_dash")
+        
         form = InternshipForm(request.POST)
         if form.is_valid():
-            internship = form.save(commit=False)
-            internship.faculty = faculty
-            internship.save()
-            messages.success(request, "Internship added successfully!")
-            return redirect("faculty_list_internship")
-        else:
+            # Additional validation: check if deadline is not in the past
+            deadline = form.cleaned_data.get('deadline')
+            if deadline and deadline < timezone.now().date():
+                form.add_error('deadline', 'Deadline cannot be in the past.')
+            else:
+                internship = form.save(commit=False)
+                internship.faculty = faculty
+                internship.save()
+                messages.success(request, "Internship added successfully!")
+                return redirect("faculty_list_internship")
+        
+        if form.errors:
             messages.error(request, "Please correct the errors below.")
     else:
         form = InternshipForm()
@@ -329,20 +431,91 @@ def f_add_intern(request):
 def f_list_intern(request):
     try:
         faculty = Faculty.objects.get(user=request.user)
-        internships = Internship.objects.filter(faculty=faculty).order_by('-created_at')
+        # Show all internships available for students, with annotations
+        internships = Internship.objects.select_related('faculty').prefetch_related('student_registrations').order_by('-created_at')
     except Faculty.DoesNotExist:
         internships = []
     
-    return render(request, 'faculty/f_list_internship.html', {'internships': internships})
+    context = {
+        'internships': internships,
+        'today': timezone.now().date()
+    }
+    return render(request, 'faculty/f_list_internship.html', context)
 
 def  f_smaterial(request):
     return render(request , 'faculty/f_smaterial.html')
 
-def  f_add_smaterial(request):
-    return render(request , 'faculty/f_add_smaterial.html')
+@login_required
+def f_add_smaterial(request):
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
 
-def  f_list_smaterial(request):
-    return render(request , 'faculty/f_list_smaterial.html')
+    if request.method == 'POST':
+        form = StudyMaterialForm(request.POST, request.FILES)
+        if form.is_valid():
+            material = form.save(commit=False)
+            material.faculty = faculty
+            material.save()
+            messages.success(request, "Study Material added successfully!")
+            return redirect('faculty_list_study_material')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = StudyMaterialForm()
+    
+    return render(request, 'faculty/f_add_smaterial.html', {'form': form})
+
+@login_required
+def f_list_smaterial(request):
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        # Show materials added by this faculty
+        materials = StudyMaterial.objects.filter(faculty=faculty).order_by('-created_at')
+    except Faculty.DoesNotExist:
+        materials = []
+    
+    return render(request, 'faculty/f_list_smaterial.html', {'materials': materials})
+
+@login_required
+def delete_smaterial(request, material_id):
+    if request.method == 'POST':
+        try:
+            material = StudyMaterial.objects.get(id=material_id)
+            # Ensure only owner can delete
+            if material.faculty.user != request.user:
+                messages.error(request, "You are not authorized to delete this material.")
+            else:
+                material.delete()
+                messages.success(request, "Study Material deleted successfully.")
+        except StudyMaterial.DoesNotExist:
+            messages.error(request, "Material not found.")
+    
+    return redirect('faculty_list_study_material')
+
+@login_required
+def edit_smaterial(request, material_id):
+    try:
+        material = StudyMaterial.objects.get(id=material_id)
+        if material.faculty.user != request.user:
+            messages.error(request, "Permission denied.")
+            return redirect('faculty_list_study_material')
+    except StudyMaterial.DoesNotExist:
+        messages.error(request, "Material not found.")
+        return redirect('faculty_list_study_material')
+
+    if request.method == 'POST':
+        form = StudyMaterialForm(request.POST, request.FILES, instance=material)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Study Material updated successfully.")
+            return redirect('faculty_list_study_material')
+    else:
+        form = StudyMaterialForm(instance=material)
+    
+    return render(request, 'faculty/f_add_smaterial.html', {'form': form, 'edit': True})
 
 @login_required
 def f_profile(request):
@@ -353,8 +526,29 @@ def f_profile(request):
 
     return render(request, 'faculty/f_profile.html', {'faculty': faculty})
 
-def  f_report(request):
-    return render(request , 'faculty/f_report.html')
+@login_required
+def f_report(request):
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    
+    if request.method == 'POST':
+        form = ReportForm(request.POST)
+        if form.is_valid():
+            report = form.save(commit=False)
+            report.reporter_type = 'faculty'
+            report.faculty = faculty
+            report.save()
+            messages.success(request, "Thank you for your report! Our administrative team has been notified.")
+            return redirect('faculty_report')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = ReportForm()
+    
+    return render(request, 'faculty/f_report.html', {'form': form})
 
 @login_required
 def faculty_edit_profile(request):
@@ -382,14 +576,97 @@ def faculty_edit_profile(request):
         form = FacultyProfileForm(instance=faculty)
 
     return render(request, 'faculty/f_edit_profile.html', {'form': form, 'faculty': faculty})
+@login_required
+def view_report(request, report_id):
+    """View report details"""
+    try:
+        report = Report.objects.select_related('student', 'faculty').get(id=report_id)
+        return render(request, 'admin/view_report.html', {'report': report})
+    except Report.DoesNotExist:
+        messages.error(request, "Report not found.")
+        return redirect('admin_report')
+
+@login_required
+def edit_report(request, report_id):
+    """Edit report status"""
+    try:
+        report = Report.objects.get(id=report_id)
+    except Report.DoesNotExist:
+        messages.error(request, "Report not found.")
+        return redirect('admin_report')
+
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        if new_status in dict(Report.STATUS_CHOICES):
+            report.status = new_status
+            report.resolved_at = timezone.now() if new_status == 'resolved' else None
+            report.save()
+            messages.success(request, "Report status updated successfully!")
+            return redirect('admin_report')
+        else:
+            messages.error(request, "Invalid status selected.")
+    
+    return render(request, 'admin/edit_report.html', {'report': report, 'status_choices': Report.STATUS_CHOICES})
+
 
 #Admin pannel
 
 def  a_dash(request):
     return render(request , 'admin/a_dashboard.html')
 
-def  a_intern(request):
-    return render(request , 'admin/a_internship.html')
+@login_required
+def a_add_intern(request):
+    """Admin view to add an internship"""
+    if request.method == "POST":
+        form = InternshipForm(request.POST)
+        if form.is_valid():
+            # Check deadline
+            deadline = form.cleaned_data.get('deadline')
+            if deadline and deadline < timezone.now().date():
+                form.add_error('deadline', 'Deadline cannot be in the past.')
+            else:
+                internship = form.save(commit=False)
+                # No faculty assignment for admin created internships
+                internship.save()
+                messages.success(request, "Internship added successfully!")
+                return redirect("admin_internship")
+        
+        if form.errors:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = InternshipForm()
+
+    return render(request, 'admin/a_add_internship.html', {'form': form})
+
+@login_required
+def view_internship(request, internship_id):
+    """View internship details"""
+    try:
+        internship = Internship.objects.select_related('faculty').get(id=internship_id)
+        return render(request, 'admin/view_internship.html', {'internship': internship})
+    except Internship.DoesNotExist:
+        messages.error(request, "Internship not found.")
+        return redirect('admin_internship')
+
+@login_required
+def delete_internship(request, internship_id):
+    """Delete an internship"""
+    if request.method == 'POST':
+        try:
+            internship = Internship.objects.get(id=internship_id)
+            internship.delete()
+            messages.success(request, "Internship deleted successfully.")
+        except Internship.DoesNotExist:
+            messages.error(request, "Internship not found.")
+        except Exception as e:
+            messages.error(request, f"Error deleting internship: {str(e)}")
+            
+    return redirect('admin_internship')
+
+def a_intern(request):
+    # Fetch all internships from database, ordered by latest
+    internships = Internship.objects.select_related('faculty').all().order_by('-created_at')
+    return render(request , 'admin/a_internship.html', {'internships': internships})
 
 def  a_club(request):
     clubs = Club.objects.all()
@@ -437,6 +714,28 @@ def delete_faculty(request, faculty_id):
     return redirect('admin_list_faculty')
 
 
+def edit_faculty(request, faculty_id):
+    """Edit faculty details"""
+    try:
+        faculty = Faculty.objects.get(id=faculty_id)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty not found.")
+        return redirect('admin_list_faculty')
+
+    if request.method == 'POST':
+        form = FacultyEditForm(request.POST, instance=faculty)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Faculty details updated successfully!")
+            return redirect('admin_list_faculty')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = FacultyEditForm(instance=faculty)
+    
+    return render(request, 'admin/edit-faculty.html', {'form': form, 'faculty': faculty})
+
+
 def a_approval(request):
     # Fetch all pending club requests
     club_requests = ClubRequest.objects.filter(status='pending').order_by('-created_at')
@@ -448,8 +747,24 @@ def  a_approvedapp(request):
 def  a_pendingapp(request):
     return render(request , 'admin/a_pendingapp.html')
 
-def  a_report(request):
-    return render(request , 'admin/a_report.html')
+@login_required
+def a_report(request):
+    # Fetch all reports from database, ordered by most recent
+    reports = Report.objects.select_related('student', 'faculty').all()
+    
+    # Count reports by status
+    pending_count = reports.filter(status='pending').count()
+    resolved_count = reports.filter(status='resolved').count()
+    in_progress_count = reports.filter(status='in_progress').count()
+    
+    context = {
+        'reports': reports,
+        'pending_count': pending_count,
+        'resolved_count': resolved_count,
+        'in_progress_count': in_progress_count,
+    }
+    
+    return render(request, 'admin/a_report.html', context)
 
 
 def approve_club_request(request, request_id):
@@ -540,6 +855,23 @@ def register_internship(request, internship_id):
         form = InternshipRegistrationForm(initial=initial_data)
     
     return render(request, 'students/register_internship.html', {'form': form, 'internship': internship})
+
+
+@login_required
+def delete_report(request, report_id):
+    """Delete a report"""
+    if request.method == 'POST':
+        try:
+            report = Report.objects.get(id=report_id)
+            report.delete()
+            messages.success(request, "Report has been successfully deleted.")
+        except Report.DoesNotExist:
+            messages.error(request, "Report not found.")
+        except Exception as e:
+            messages.error(request, f"Error deleting report: {str(e)}")
+            
+    return redirect('admin_report')
+
 
 
 
