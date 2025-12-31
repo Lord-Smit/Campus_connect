@@ -252,23 +252,19 @@
       </div>
       <div class="info-row">
         <div class="info-label">Qualification</div>
-        <div class="info-value">{% if faculty.qualification %}{{ faculty.qualification }}{% else %}Not specified{% endif
-          %}</div>
+        <div class="info-value">{% if faculty.qualification %}{{ faculty.qualification }}{% else %}Not specified{% endif %}</div>
       </div>
       <div class="info-row">
         <div class="info-label">Specialization</div>
-        <div class="info-value">{% if faculty.specialization %}{{ faculty.specialization }}{% else %}Not specified{%
-          endif %}</div>
+        <div class="info-value">{% if faculty.specialization %}{{ faculty.specialization }}{% else %}Not specified{% endif %}</div>
       </div>
-      <div class="info-row">
-        <div class="info-label">Experience</div>
-        <div class="info-value">{% if faculty.experience_years %}{{ faculty.experience_years }} Years{% else %}Not
-          specified{% endif %}</div>
-      </div>
+       <div class="info-row">
+         <div class="info-label">Experience</div>
+         <div class="info-value">{% if faculty.experience_years %}{{ faculty.experience_years }} Years{% else %}Not specified{% endif %}</div>
+       </div>
       <div class="info-row">
         <div class="info-label">Office</div>
-        <div class="info-value">{% if faculty.office_location %}{{ faculty.office_location }}{% else %}Not specified{%
-          endif %}</div>
+        <div class="info-value">{% if faculty.office_location %}{{ faculty.office_location }}{% else %}Not specified{% endif %}</div>
       </div>
     </div>
     <div class="info-card">
@@ -289,13 +285,13 @@
         <div class="info-value">{% if faculty.gender %}{{ faculty.gender|title }}{% else %}Not specified{% endif %}
         </div>
       </div>
-      {% if faculty.linkedin_url %}
-      <div class="info-row">
-        <div class="info-label">LinkedIn</div>
-        <div class="info-value"><a href="{{ faculty.linkedin_url }}" target="_blank">View Profile <i
-              class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
-      </div>
-      {% endif %}
+       {% if faculty.linkedin_url %}
+       <div class="info-row">
+         <div class="info-label">LinkedIn</div>
+         <div class="info-value"><a href="{{ faculty.linkedin_url }}" target="_blank">View Profile <i
+               class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+       </div>
+        {% endif %}
     </div>
     <div class="info-card full-width">
       <div class="card-header">

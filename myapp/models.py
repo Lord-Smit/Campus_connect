@@ -201,11 +201,14 @@ class ClubRequest(models.Model):
     ]
     
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="club_requests")
-    club_name = models.CharField(max_length=100)
-    club_leader = models.CharField(max_length=100)
-    description = models.TextField()
-    department = models.CharField(max_length=100)
-    reason = models.TextField(help_text="Why do you want to start this club?")
+    # For joining existing clubs
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, null=True, blank=True, related_name="join_requests")
+    # For requesting new clubs
+    club_name = models.CharField(max_length=100, null=True, blank=True)
+    club_leader = models.CharField(max_length=100, null=True, blank=True)
+    description = models.TextField(null=True, blank=True)
+    department = models.CharField(max_length=100, null=True, blank=True)
+    reason = models.TextField(help_text="Why do you want to start this club?", null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)

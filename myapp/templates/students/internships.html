@@ -12,6 +12,48 @@
   <style>
     .page-header {
       margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .search-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .search-bar {
+      width: 280px;
+      padding: 10px 14px 10px 40px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-bar:focus {
+      outline: none;
+      border-color: #059669;
+      box-shadow: 0 2px 12px rgba(5, 150, 105, 0.15);
+    }
+
+    .search-bar::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #1e293b;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 10;
     }
 
     .page-header h1 {
@@ -230,9 +272,28 @@
     }
 
     /* Responsive */
+    @media (max-width: 768px) {
+      .search-bar {
+        width: 100%;
+        max-width: 300px;
+        padding-left: 40px;
+      }
+    }
+
     @media (max-width: 640px) {
       .page-header h1 {
         font-size: 24px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+      }
+
+      .search-bar {
+        width: 100%;
+        max-width: none;
       }
 
       .internship-header {
@@ -260,8 +321,14 @@
 
 <body>
   <div class="page-header">
-    <h1><i class="fa-solid fa-briefcase"></i>Internship Opportunities</h1>
-    <p>Find and apply for internships that match your skills</p>
+    <div>
+      <h1><i class="fa-solid fa-briefcase"></i>Internship Opportunities</h1>
+      <p>Find and apply for internships that match your skills</p>
+    </div>
+    <div class="search-container">
+      <i class="fa-solid fa-search search-icon"></i>
+      <input type="text" class="search-bar" id="internship-search" placeholder="Search internships...">
+    </div>
   </div>
 
   <!-- Messages -->
@@ -336,6 +403,25 @@
     </div>
     {% endif %}
   </div>
+
+  <script>
+    document.getElementById('internship-search').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const internshipCards = document.querySelectorAll('.internship-card');
+
+      internshipCards.forEach(card => {
+        const title = card.querySelector('.internship-title').textContent.toLowerCase();
+        const company = card.querySelector('.company-name').textContent.toLowerCase();
+        const description = card.querySelector('.internship-desc').textContent.toLowerCase();
+
+        if (title.includes(searchTerm) || company.includes(searchTerm) || description.includes(searchTerm)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
 </body>
 
 </html>

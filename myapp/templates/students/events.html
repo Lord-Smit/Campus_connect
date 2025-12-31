@@ -12,7 +12,51 @@
   <style>
     .page-header {
       margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
     }
+
+    .search-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .search-bar {
+      width: 280px;
+      padding: 10px 14px 10px 40px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #1e293b;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .search-bar:focus {
+      outline: none;
+      border-color: #14b8a6;
+      box-shadow: 0 2px 12px rgba(20, 184, 166, 0.15);
+    }
+
+    .search-bar::placeholder {
+      color: #94a3b8;
+    }
+
+
 
     .page-header h1 {
       font-size: 32px;
@@ -137,6 +181,14 @@
       box-shadow: 0 8px 16px rgba(20, 184, 166, 0.3);
     }
 
+    @media (max-width: 768px) {
+      .search-bar {
+        width: 100%;
+        max-width: 300px;
+        padding-left: 40px;
+      }
+    }
+
     @media (max-width: 640px) {
       .events-grid {
         grid-template-columns: 1fr;
@@ -145,14 +197,31 @@
       .page-header h1 {
         font-size: 26px;
       }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+      }
+
+      .search-bar {
+        width: 100%;
+        max-width: none;
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="page-header">
-    <h1><i class="fa-solid fa-calendar-days"></i>Campus Events</h1>
-    <p>Don't miss out on the exciting happenings around campus!</p>
+    <div>
+      <h1><i class="fa-solid fa-calendar-days"></i>Campus Events</h1>
+      <p>Don't miss out on the exciting happenings around campus!</p>
+    </div>
+    <div class="search-container">
+      <i class="fa-solid fa-search search-icon"></i>
+      <input type="text" class="search-bar" id="event-search" placeholder="Search events...">
+    </div>
   </div>
 
   <div class="events-grid">
@@ -245,6 +314,24 @@
     </div>
     {% endif %}
   </div>
+
+  <script>
+    document.getElementById('event-search').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const eventCards = document.querySelectorAll('.event-card');
+
+      eventCards.forEach(card => {
+        const eventTitle = card.querySelector('.event-title').textContent.toLowerCase();
+        const eventDesc = card.querySelector('.event-desc').textContent.toLowerCase();
+
+        if (eventTitle.includes(searchTerm) || eventDesc.includes(searchTerm)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
 </body>
 
 </html>

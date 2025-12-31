@@ -20,6 +20,52 @@
       gap: 16px;
     }
 
+    .header-right {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .search-bar {
+      width: 200px;
+      padding: 10px 14px 10px 40px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #1e293b;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .search-bar:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 2px 12px rgba(59, 130, 246, 0.15);
+    }
+
+    .search-bar::placeholder {
+      color: #94a3b8;
+    }
+
+
+
     .page-header-content h1 {
       font-size: 32px;
       font-weight: 800;
@@ -166,6 +212,20 @@
       box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
     }
 
+    @media (max-width: 768px) {
+      .header-right {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        max-width: 300px;
+      }
+
+      .search-bar {
+        width: 100%;
+        padding-left: 40px;
+      }
+    }
+
     @media (max-width: 640px) {
       .clubs-grid {
         grid-template-columns: 1fr;
@@ -173,6 +233,17 @@
 
       .page-header h1 {
         font-size: 26px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+      }
+
+      .header-right {
+        max-width: none;
+        width: 100%;
       }
     }
   </style>
@@ -184,10 +255,16 @@
       <h1><i class="fa-solid fa-users"></i>Campus Clubs</h1>
       <p>Find your tribe and make awesome memories together!</p>
     </div>
-    <a href="{% url 'request_club' %}" class="request-btn">
-      <i class="fa-solid fa-plus"></i>
-      Request New Club
-    </a>
+    <div class="header-right">
+      <div class="search-container">
+        <i class="fa-solid fa-search search-icon"></i>
+        <input type="text" class="search-bar" id="club-search" placeholder="Search clubs...">
+      </div>
+      <a href="{% url 'request_club' %}" class="request-btn">
+        <i class="fa-solid fa-plus"></i>
+        Request New Club
+      </a>
+    </div>
   </div>
 
   <div class="clubs-grid">
@@ -200,14 +277,36 @@
       <div class="club-name">{{ club.name }}</div>
       <div class="club-desc">{{ club.description|truncatewords:25 }}</div>
       <div class="club-footer">
-        <div class="club-members">
-          <i class="fa-solid fa-user-group"></i>
-          <span>{{ club.student_registrations.count }} members</span>
-        </div>
-        <button class="club-btn">
-          <i class="fa-solid fa-plus"></i>
-          Join
-        </button>
+         <div class="club-members">
+           <i class="fa-solid fa-user-group"></i>
+           <span>{{ club.member_count }} members</span>
+         </div>
+         {% if student %}
+           {% if club.id in joined_clubs %}
+             <span class="club-btn" style="background: #10b981; cursor: default;">
+               <i class="fa-solid fa-check"></i>
+               Member
+             </span>
+           {% elif club.id in requested_clubs %}
+             <span class="club-btn" style="background: #f59e0b; cursor: default;">
+               <i class="fa-solid fa-clock"></i>
+               Requested
+             </span>
+           {% else %}
+             <form method="post" action="{% url 'join_club' club.id %}" style="display: inline;">
+               {% csrf_token %}
+               <button type="submit" class="club-btn">
+                 <i class="fa-solid fa-plus"></i>
+                 Join
+               </button>
+             </form>
+           {% endif %}
+         {% else %}
+           <a href="{% url 'profile' %}" class="club-btn" style="background: #ef4444;">
+             <i class="fa-solid fa-user-edit"></i>
+             Complete Profile
+           </a>
+         {% endif %}
       </div>
     </div>
     {% endfor %}
@@ -306,7 +405,29 @@
       </div>
     </div>
     {% endif %}
-  </div>
+    </div>
+
+    <script>
+    {% if show_popup %}
+        alert('Your club request has been submitted successfully! We will review it soon.');
+    {% endif %}
+
+    document.getElementById('club-search').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const clubCards = document.querySelectorAll('.club-card');
+
+      clubCards.forEach(card => {
+        const clubName = card.querySelector('.club-name').textContent.toLowerCase();
+        const clubDesc = card.querySelector('.club-desc').textContent.toLowerCase();
+
+        if (clubName.includes(searchTerm) || clubDesc.includes(searchTerm)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
 </body>
 
 </html>

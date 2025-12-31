@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.utils import timezone
 
 from .forms import StudentSignupForm, FacultySignupForm, FacultyEditForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm, ReportForm, StudyMaterialForm
@@ -106,10 +107,20 @@ def  index(request):
 def  admin(request):
     return render(request , 'admin.html')
 
-def  club(request):
-    # Fetch all clubs from database
-    clubs = Club.objects.all()
-    return render(request, 'students/club.html', {'clubs': clubs})
+@login_required
+def club(request):
+    # Fetch all clubs from database with member count
+    clubs = Club.objects.annotate(member_count=Count('join_requests'))
+    try:
+        student = Student.objects.get(user=request.user)
+        joined_clubs = ClubRequest.objects.filter(student=student, club__isnull=False, status='approved').values_list('club_id', flat=True)
+        requested_clubs = ClubRequest.objects.filter(student=student, club__isnull=False, status='pending').values_list('club_id', flat=True)
+    except Student.DoesNotExist:
+        student = None
+        joined_clubs = []
+        requested_clubs = []
+    show_popup = request.session.pop('show_club_request_popup', False)
+    return render(request, 'students/club.html', {'clubs': clubs, 'student': student, 'joined_clubs': joined_clubs, 'requested_clubs': requested_clubs, 'show_popup': show_popup})
 
 def  events(request):
     # Fetch all events from database
@@ -134,27 +145,62 @@ def event_detail(request, event_id):
     return render(request, 'students/event_detail.html', {'event': event, 'is_registered': is_registered})
 
 @login_required
-def register_event(request, event_id):
-    try:
-        student = Student.objects.get(user=request.user)
-    except Student.DoesNotExist:
-        messages.error(request, "Student profile not found. Please complete your profile first.")
-        return redirect('profile')
+def join_club(request, club_id):
+    if request.method == 'POST':
+        try:
+            student = Student.objects.get(user=request.user)
+        except Student.DoesNotExist:
+            messages.error(request, "Student profile not found. Please complete your profile first.")
+            return redirect('profile')
 
-    try:
-        event = Event.objects.get(id=event_id)
-    except Event.DoesNotExist:
-        messages.error(request, "Event not found.")
-        return redirect('events')
+        try:
+            club = Club.objects.get(id=club_id)
+        except Club.DoesNotExist:
+            messages.error(request, "Club not found.")
+            return redirect('club')
 
-    # Check if already registered
-    if StudentEventRegistration.objects.filter(student=student, event=event).exists():
-        messages.warning(request, "You have already registered for this event.")
+        # Check if already joined
+        if ClubRequest.objects.filter(student=student, club=club, status='approved').exists():
+            messages.warning(request, "You are already a member of this club.")
+        else:
+            try:
+                ClubRequest.objects.create(student=student, club=club, status='approved')
+                messages.success(request, f"You have successfully joined {club.name}!")
+            except Exception as e:
+                messages.error(request, f"Join failed: {str(e)}")
+        
+        return redirect(reverse('club'))
     else:
-        StudentEventRegistration.objects.create(student=student, event=event)
-        messages.success(request, f"Successfully registered for {event.event_name}!")
-    
-    return redirect('event_detail', event_id=event.id)
+        return redirect('club')
+
+@login_required
+def register_event(request, event_id):
+    if request.method == 'POST':
+        try:
+            student = Student.objects.get(user=request.user)
+        except Student.DoesNotExist:
+            messages.error(request, "Student profile not found. Please complete your profile first.")
+            return redirect('profile')
+
+        try:
+            event = Event.objects.get(id=event_id)
+        except Event.DoesNotExist:
+            messages.error(request, "Event not found.")
+            return redirect('events')
+
+        # Check if already registered
+        if StudentEventRegistration.objects.filter(student=student, event=event).exists():
+            messages.warning(request, "You have already registered for this event.")
+        else:
+            try:
+                StudentEventRegistration.objects.create(student=student, event=event)
+                messages.success(request, f"Successfully registered for {event.event_name}!")
+            except Exception as e:
+                messages.error(request, f"Registration failed: {str(e)}")
+        
+        return redirect('event_detail', event_id=event.id)
+    else:
+        return redirect('event_detail', event_id=event_id)
 
 @login_required
 def student_dash(request):
@@ -229,7 +275,7 @@ def request_club(request):
             club_request = form.save(commit=False)
             club_request.student = student
             club_request.save()
-            messages.success(request, "Your club request has been submitted successfully! We'll review it soon.")
+            request.session['show_club_request_popup'] = True
             return redirect('club')
         else:
             messages.error(request, "Please correct the errors below.")
