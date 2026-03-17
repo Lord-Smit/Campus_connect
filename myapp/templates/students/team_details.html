@@ -1,0 +1,162 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}{{ team.team_name }} - Team Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <!-- Team Info Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-users"></i> {{ team.team_name }}
+                        </h3>
+                        <span class="badge bg-light text-dark">
+                            {{ team.sport.sport_name }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="text-muted mb-0">Team Status</h5>
+                                <span class="badge bg-{% if team.status == 'confirmed' %}success{% elif team.status == 'pending' %}warning{% else %}danger{% endif %} fs-6">
+                                    {{ team.status|title }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="text-muted mb-0">Members</h5>
+                                <span class="badge bg-info fs-6">
+                                    {{ team.get_member_count }}/{{ team.total_members }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <h5 class="text-muted mb-0">Class</h5>
+                                <span class="badge bg-secondary fs-6">
+                                    {{ team.student_class }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Captain Section -->
+            <div class="card shadow mb-4 border-success">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i fa-crown"></i> Team Captain
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% with team.members.first as captain %}
+                        {% if captain %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Name:</strong> {{ captain.student_name }}</p>
+                                    <p><strong>Roll Number:</strong> {{ captain.roll_no }}</p>
+                                    <p><strong>Class:</strong> {{ captain.student_class }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Phone:</strong> {{ captain.phone|default:"Not provided" }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            
+            <!-- Team Members Section -->
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user-friends"></i> Team Members
+                        </h4>
+                        <span class="badge bg-light text-dark">
+                            {{ team.get_member_count }} of {{ team.total_members }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if members %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Roll Number</th>
+                                        <th>Class</th>
+                                        <th>Phone</th>
+                                        <th>Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for member in members %}
+                                        <tr class="{% if member.is_captain %}table-success{% endif %}">
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>
+                                                {% if member.is_captain %}
+                                                    <i class="fas fa-crown text-warning"></i>
+                                                {% endif %}
+                                                {{ member.student_name }}
+                                            </td>
+                                            <td>{{ member.roll_no }}</td>
+                                            <td>{{ member.student_class }}</td>
+                                            <td>{{ member.phone|default:"-" }}</td>
+                                            <td>
+                                                {% if member.is_captain %}
+                                                    <span class="badge bg-warning text-dark">Captain</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Member</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <p class="text-muted">No team members added yet.</p>
+                        </div>
+                    {% endif %}
+                    
+                    {% if team.is_full %}
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Team is full!</strong> All {{ team.total_members }} member slots are filled.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <strong>{{ team.total_members|add:"-1"|add:team.get_member_count }} more members needed!</strong>
+                            {% if team.captain.user == user %}
+                                <a href="{% url 'add_team_members' team.id %}" class="alert-link">
+                                    Add more members
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Back Button -->
+            <div class="mt-4 text-center">
+                <a href="{% url 'my_team' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to My Teams
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
