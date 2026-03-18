@@ -387,7 +387,7 @@
 </style>
 <!-- Hero Header -->
 <div class="hero-header">
-    <a href="{% url 'sports_week_list' %}" class="hero-back">
+    <a href="{% url 'student_sports_week_list' %}" class="hero-back">
         <i class="fa-solid fa-arrow-left"></i> Back to Sports Weeks
     </a>
     <div class="hero-content">
@@ -395,7 +395,8 @@
             <h1><i class="fa-solid fa-trophy" style="margin-right:8px;opacity:0.85;"></i>{{ sports_week.event_name }}
             </h1>
             <div class="hero-meta">
-                <span><i class="fa-regular fa-calendar"></i> {{ sports_week.start_date|date:"M d, Y" }} – {{ sports_week.end_date|date:"M d, Y" }}</span>
+                <span><i class="fa-regular fa-calendar"></i> {{ sports_week.start_date|date:"M d, Y" }} – {{
+                    sports_week.end_date|date:"M d, Y" }}</span>
             </div>
         </div>
         <div class="hero-stat">
@@ -428,7 +429,7 @@
                 </div>
                 {% if sport.id in registered_sport_ids %}
                 <span class="status-pill pill-registered"><i class="fa-solid fa-check"></i> Registered</span>
-                {% elif sport.registration_deadline < today or sport.current_participants >= sport.max_participants %}
+                {% elif sport.registration_deadline < today or sport.current_participants|add:0 >= sport.max_participants %}
                     <span class="status-pill pill-closed"><i class="fa-solid fa-lock"></i> Closed</span>
                     {% else %}
                     <span class="status-pill pill-open"><i class="fa-solid fa-circle-check"></i> Open</span>
@@ -470,17 +471,17 @@
                     <i class="fa-solid fa-users"></i> View My Team
                 </a>
                 {% endif %}
-                {% elif sport.registration_deadline < today or sport.current_participants >= sport.max_participants %}
+                {% elif sport.registration_deadline < today or sport.current_participants|add:0 >= sport.max_participants %}
                     <button class="btn btn-disabled" disabled>
                         <i class="fa-solid fa-ban"></i> Registration Closed
                     </button>
                     {% else %}
-                    <a href="{% url 'sport_detail' sport.id %}" class="btn btn-primary">
-                        <i class="fa-solid fa-arrow-right"></i> View & Register
+                    <a href="{% url 'student_register_sport' sport.id %}" class="btn btn-primary">
+                        <i class="fa-solid fa-arrow-right"></i> Register
                     </a>
                     {% if sport.sport_type == 'team' %}
-                    <a href="{% url 'team_roster' sport.id %}" class="btn btn-outline">
-                        <i class="fa-solid fa-users"></i> View All Teams
+                    <a href="{% url 'my_team' %}" class="btn btn-outline">
+                        <i class="fa-solid fa-users"></i> View My Team
                     </a>
                     {% endif %}
                     {% endif %}

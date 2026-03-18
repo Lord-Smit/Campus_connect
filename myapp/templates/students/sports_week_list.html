@@ -250,7 +250,7 @@
             </div>
             <div class="sports-desc">{{ week.description|default:"Participate in various sports events and compete with
                 other students!"|truncatewords:20 }}</div>
-            <a href="{% url 'sports_week_detail' week.id %}" class="sports-btn">
+            <a href="{% url 'student_sports_week_detail' week.id %}" class="sports-btn">
                 <i class="fa-solid fa-arrow-right"></i>
                 View Sports
             </a>

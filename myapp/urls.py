@@ -77,6 +77,21 @@ urlpatterns = [
     path('reject-club-request/<int:request_id>/', views.reject_club_request, name='reject_club_request'),
     #path('admin_dash/',views.admin_dash ,name="admin_dash")
 
+    # Faculty – Sports Week URLs
+    path('faculty-sports-week', views.f_sports_week, name='faculty_sports_week'),
+    path('faculty-list-sports-week', views.f_list_sports_week, name='faculty_list_sports_week'),
+    path('faculty-add-sports-week', views.f_add_sports_week, name='faculty_add_sports_week'),
+    path('faculty-edit-sports-week/<int:week_id>/', views.f_edit_sports_week, name='faculty_edit_sports_week'),
+    path('faculty-manage-sports/<int:week_id>/', views.f_manage_sports, name='faculty_manage_sports'),
+    path('faculty-add-sport/<int:week_id>/', views.f_add_sport, name='faculty_add_sport'),
+    path('faculty-edit-sport/<int:sport_id>/', views.f_edit_sport, name='faculty_edit_sport'),
+    path('faculty-delete-sport/<int:sport_id>/', views.f_delete_sport, name='faculty_delete_sport'),
+    path('faculty-view-registrations/<int:sport_id>/', views.f_view_registrations, name='faculty_view_registrations'),
 
+    # Student – Sports Week URLs
+    path('sports-week/', views.student_sports_week_list, name='student_sports_week_list'),
+    path('sports-week/<int:week_id>/', views.student_sports_week_detail, name='student_sports_week_detail'),
+    path('sports-week/register/<int:sport_id>/', views.student_register_sport, name='student_register_sport'),
+    path('my-sport-registrations/', views.student_my_sport_registrations, name='student_my_sport_registrations'),
+    path('my-team/', views.my_team, name='my_team'),
 ]
-

@@ -237,7 +237,7 @@
 
 <body>
     <div class="breadcrumb">
-        <a href="{% url 'sports_week_detail' sport.sports_week.id %}">
+        <a href="{% url 'student_sports_week_detail' sport.sports_week.id %}">
             <i class="fa-solid fa-arrow-left"></i> Back to {{ sport.sports_week.event_name }}
         </a>
     </div>
@@ -272,68 +272,68 @@
                 </a>
             </div>
             {% endif %}
-        {% else %}
-        <div class="status-alert alert-success">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>Registration is open! Sign up now to secure your spot.</span>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- Messages -->
-    {% if messages %}
-    {% for message in messages %}
-    <div class="message {{ message.tags }}">
-        <i
-            class="fa-solid fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
-        <span>{{ message }}</span>
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    <!-- Rules Section -->
-    <div class="section-card">
-        <h2><i class="fa-solid fa-list"></i>Rules & Regulations</h2>
-        <div class="rules-text">{{ sport.rules|default:"No specific rules provided." }}</div>
-    </div>
-
-    <!-- Registration Section -->
-    {% if not is_registered and sport.can_register %}
-    <div class="section-card">
-        <h2><i class="fa-solid fa-user-plus"></i>Register for {{ sport.sport_name }}</h2>
-        
-        {% if sport.sport_type == 'team' %}
-        <!-- Team Sport Registration -->
-        <div class="alert alert-info mb-4">
-            <i class="fas fa-info-circle"></i>
-            <strong>Team Sport:</strong> You need to create a team with {{ sport.max_participants }} members.
-            All team members must be from the same class/year.
-        </div>
-        
-        <div class="text-center py-4">
-            <a href="{% url 'create_team' sport.id %}" class="btn btn-primary btn-lg">
-                <i class="fas fa-users"></i> Create a Team
-            </a>
-            <p class="mt-3 text-muted">
-                As team captain, you'll add all team member details during registration.
-            </p>
-        </div>
-        {% else %}
-        <!-- Individual Sport Registration -->
-        <form method="post" action="{% url 'register_sport' sport.id %}">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="id_additional_notes">Additional Notes (Optional)</label>
-                <textarea class="form-control" id="id_additional_notes" name="additional_notes" rows="3"
-                    placeholder="Any additional information..."></textarea>
+            {% else %}
+            <div class="status-alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Registration is open! Sign up now to secure your spot.</span>
             </div>
-            <button type="submit" class="btn btn-primary">
-                <i class="fa-solid fa-check"></i> Register Now
-            </button>
-        </form>
+            {% endif %}
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            <i
+                class="fa-solid fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
         {% endif %}
-    </div>
-    {% endif %}
+
+        <!-- Rules Section -->
+        <div class="section-card">
+            <h2><i class="fa-solid fa-list"></i>Rules & Regulations</h2>
+            <div class="rules-text">{{ sport.rules|default:"No specific rules provided." }}</div>
+        </div>
+
+        <!-- Registration Section -->
+        {% if not is_registered and sport.can_register %}
+        <div class="section-card">
+            <h2><i class="fa-solid fa-user-plus"></i>Register for {{ sport.sport_name }}</h2>
+
+            {% if sport.sport_type == 'team' %}
+            <!-- Team Sport Registration -->
+            <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle"></i>
+                <strong>Team Sport:</strong> You need to create a team with {{ sport.max_participants }} members.
+                All team members must be from the same class/year.
+            </div>
+
+            <div class="text-center py-4">
+                <a href="{% url 'create_team' sport.id %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-users"></i> Create a Team
+                </a>
+                <p class="mt-3 text-muted">
+                    As team captain, you'll add all team member details during registration.
+                </p>
+            </div>
+            {% else %}
+            <!-- Individual Sport Registration -->
+            <form method="post" action="{% url 'register_sport' sport.id %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_additional_notes">Additional Notes (Optional)</label>
+                    <textarea class="form-control" id="id_additional_notes" name="additional_notes" rows="3"
+                        placeholder="Any additional information..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-check"></i> Register Now
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
 </body>
 

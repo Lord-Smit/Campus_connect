@@ -260,3 +260,87 @@ class Report(models.Model):
     
     class Meta:
         ordering = ['-created_at']
+
+
+# ----------------------------
+# Sports Week Models
+# ----------------------------
+class SportsWeek(models.Model):
+    STATUS_CHOICES = [
+        ('upcoming', 'Upcoming'),
+        ('active', 'Active'),
+        ('completed', 'Completed'),
+    ]
+    event_name = models.CharField(max_length=200)
+    description = models.TextField(blank=True, null=True)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='upcoming')
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name='sports_weeks')
+
+    class Meta:
+        ordering = ['-start_date']
+
+    def __str__(self):
+        return self.event_name
+
+
+class Sport(models.Model):
+    SPORT_TYPE_CHOICES = [
+        ('individual', 'Individual'),
+        ('team', 'Team'),
+    ]
+    sports_week = models.ForeignKey(SportsWeek, on_delete=models.CASCADE, related_name='sports')
+    sport_name = models.CharField(max_length=100)
+    sport_type = models.CharField(max_length=20, choices=SPORT_TYPE_CHOICES, default='individual')
+    rules = models.TextField(help_text='Rules and regulations for this sport')
+    max_participants = models.IntegerField(help_text='Maximum number of participants allowed')
+    current_participants = models.IntegerField(default=0)
+    registration_deadline = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sport_name']
+
+    def __str__(self):
+        return f"{self.sport_name} ({self.sports_week.event_name})"
+
+
+class SportRegistration(models.Model):
+    sport = models.ForeignKey(Sport, on_delete=models.CASCADE, related_name='registrations')
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='sport_registrations')
+    team_name = models.CharField(max_length=100, blank=True, null=True, help_text='For team sports only')
+    additional_notes = models.TextField(blank=True, null=True)
+    registration_date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-registration_date']
+        unique_together = [('student', 'sport')]
+
+    def __str__(self):
+        return f"{self.student.name} → {self.sport.sport_name}"
+
+
+# ----------------------------
+# Team Models (migration 0021)
+# ----------------------------
+class Team(models.Model):
+    sport = models.ForeignKey(Sport, on_delete=models.CASCADE, related_name='teams', null=True, blank=True)
+    team_name = models.CharField(max_length=100)
+    captain = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='captained_teams', null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.team_name
+
+
+class TeamMember(models.Model):
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='members')
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='team_memberships')
+
+    class Meta:
+        unique_together = ('team', 'student')
+
+    def __str__(self):
+        return f"{self.student.name} in {self.team.team_name}"

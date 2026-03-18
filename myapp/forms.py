@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Student, Faculty, Event, Club, ClubRequest, Internship, InternshipRegistration, Report, StudyMaterial
+from .models import Student, Faculty, Event, Club, ClubRequest, Internship, InternshipRegistration, Report, StudyMaterial, SportsWeek, Sport
 
 
 class StudentSignupForm(UserCreationForm):
@@ -315,4 +315,44 @@ class StudyMaterialForm(forms.ModelForm):
         labels = {
             'file': 'Upload File',
             'department': 'Department'
+        }
+
+
+class SportsWeekForm(forms.ModelForm):
+    class Meta:
+        model = SportsWeek
+        fields = ['event_name', 'description', 'start_date', 'end_date', 'status']
+        widgets = {
+            'event_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Annual Sports Week 2026'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Describe the sports week...'}),
+            'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'end_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'status': forms.Select(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'event_name': 'Event Name',
+            'description': 'Description (Optional)',
+            'start_date': 'Start Date',
+            'end_date': 'End Date',
+            'status': 'Status',
+        }
+
+
+class SportForm(forms.ModelForm):
+    class Meta:
+        model = Sport
+        fields = ['sport_name', 'sport_type', 'rules', 'max_participants', 'registration_deadline']
+        widgets = {
+            'sport_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Cricket, Football'}),
+            'sport_type': forms.Select(attrs={'class': 'form-control'}),
+            'rules': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Enter rules and regulations...'}),
+            'max_participants': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'e.g., 20'}),
+            'registration_deadline': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+        }
+        labels = {
+            'sport_name': 'Sport Name',
+            'sport_type': 'Sport Type',
+            'rules': 'Rules & Regulations',
+            'max_participants': 'Max Participants',
+            'registration_deadline': 'Registration Deadline',
         }

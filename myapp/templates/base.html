@@ -276,6 +276,13 @@
                     <span>Internships</span>
                 </a>
             </div>
+            <div class="nav-item">
+                <a href="{% url 'student_sports_week_list' %}"
+                    class="{% if request.resolver_match.url_name == 'student_sports_week_list' or request.resolver_match.url_name == 'student_sports_week_detail' or request.resolver_match.url_name == 'student_my_sport_registrations' %}active{% endif %}">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Sports Week</span>
+                </a>
+            </div>
         </nav>
 
         <div class="sidebar-footer">
