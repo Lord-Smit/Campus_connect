@@ -202,7 +202,7 @@
             </div>
             {% endif %}
 
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <div class="section-title">Contact Information</div>
@@ -265,12 +265,16 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="{{ form.profile_picture_url.id_for_label }}">{{ form.profile_picture_url.label }}</label>
+                        <label for="{{ form.profile_picture_url.id_for_label }}">{{ form.profile_picture_url.label
+                            }}</label>
                         {{ form.profile_picture_url }}
                         {{ form.profile_picture_url.errors }}
-                        <small style="color: #64748b; font-size: 13px; display: block; margin-top: 4px;">
-                            Enter a URL to your profile picture. Leave empty to use default avatar.
-                        </small>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="{{ form.profile_picture.id_for_label }}">{{ form.profile_picture.label }}</label>
+                        {{ form.profile_picture }}
+                        {{ form.profile_picture.errors }}
                     </div>
                 </div>
 

@@ -6,8 +6,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
-from .forms import StudentSignupForm, FacultySignupForm, FacultyEditForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm, ReportForm, StudyMaterialForm
-from .models import Student, Faculty, AdminProfile, Event, Club, ClubRequest, Internship, InternshipRegistration, StudentEventRegistration, StudyMaterial, Report
+from .forms import StudentSignupForm, FacultySignupForm, FacultyEditForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm, ReportForm, StudyMaterialForm, SportsWeekForm, SportForm
+from .models import Student, Faculty, AdminProfile, Event, Club, ClubRequest, Internship, InternshipRegistration, StudentEventRegistration, StudyMaterial, Report, SportsWeek, Sport, SportRegistration, Team, TeamMember
 from django.utils import timezone 
 
 
@@ -238,6 +238,26 @@ def request_club(request):
     
     return render(request, 'students/request_club.html', {'form': form}) 
 
+
+@login_required
+def student_study_material(request):
+    """View to list and filter study materials for students"""
+    selected_dept = request.GET.get('department', 'All')
+    
+    # Get all materials or filter by department
+    if selected_dept and selected_dept != 'All':
+        materials = StudyMaterial.objects.filter(department=selected_dept).select_related('faculty').order_by('-created_at')
+    else:
+        materials = StudyMaterial.objects.all().select_related('faculty').order_by('-created_at')
+    
+    # Get unique departments from our choices for the filter
+    from .models import DEPARTMENT_CHOICES
+    
+    return render(request, 'students/s_study_material.html', {
+        'materials': materials,
+        'departments': [dept[0] for dept in DEPARTMENT_CHOICES],
+        'selected_dept': selected_dept
+    })
 
 @login_required
 def student_report(request):
@@ -559,7 +579,7 @@ def faculty_edit_profile(request):
         return redirect('faculty_profile')
 
     if request.method == 'POST':
-        form = FacultyProfileForm(request.POST, instance=faculty)
+        form = FacultyProfileForm(request.POST, request.FILES, instance=faculty)
         if form.is_valid():
             form.save()
             # Check if all required fields are filled
@@ -873,9 +893,367 @@ def delete_report(request, report_id):
     return redirect('admin_report')
 
 
+# ===================================================
+# FACULTY – Sports Week Views
+# ===================================================
+
+@login_required
+def f_sports_week(request):
+    """Sports Week management dashboard for faculty"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+
+    total_sports_weeks = SportsWeek.objects.filter(created_by=faculty).count()
+    active_sports = Sport.objects.filter(sports_week__created_by=faculty, sports_week__status='active').count()
+    total_registrations = SportRegistration.objects.filter(sport__sports_week__created_by=faculty).count()
+
+    from datetime import timedelta
+    week_end = timezone.now() + timedelta(days=7)
+    upcoming_deadlines = Sport.objects.filter(
+        sports_week__created_by=faculty,
+        registration_deadline__lte=week_end,
+        registration_deadline__gte=timezone.now()
+    ).count()
+
+    recent_registrations = SportRegistration.objects.filter(
+        sport__sports_week__created_by=faculty
+    ).select_related('student', 'sport__sports_week').order_by('-registration_date')[:10]
+
+    context = {
+        'faculty': faculty,
+        'total_sports_weeks': total_sports_weeks,
+        'active_sports': active_sports,
+        'total_registrations': total_registrations,
+        'upcoming_deadlines': upcoming_deadlines,
+        'recent_registrations': recent_registrations,
+    }
+    return render(request, 'faculty/f_sports_week.html', context)
 
 
+@login_required
+def f_list_sports_week(request):
+    """List all sports weeks for faculty"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
 
+    sports_weeks = SportsWeek.objects.filter(created_by=faculty).annotate(
+        sport_count=Count('sports')
+    ).order_by('-start_date')
+
+    return render(request, 'faculty/f_list_sports_week.html', {'sports_weeks': sports_weeks})
+
+
+@login_required
+def f_add_sports_week(request):
+    """Create a new sports week"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+
+    if request.method == 'POST':
+        form = SportsWeekForm(request.POST)
+        if form.is_valid():
+            sports_week = form.save(commit=False)
+            sports_week.created_by = faculty
+            sports_week.save()
+            messages.success(request, "Sports Week created successfully!")
+            return redirect('faculty_list_sports_week')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = SportsWeekForm()
+
+    return render(request, 'faculty/f_add_sports_week.html', {'form': form, 'edit': False})
+
+
+@login_required
+def f_edit_sports_week(request, week_id):
+    """Edit an existing sports week"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sports_week = SportsWeek.objects.get(id=week_id, created_by=faculty)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    except SportsWeek.DoesNotExist:
+        messages.error(request, "Sports Week not found.")
+        return redirect('faculty_list_sports_week')
+
+    if request.method == 'POST':
+        form = SportsWeekForm(request.POST, instance=sports_week)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Sports Week updated successfully!")
+            return redirect('faculty_list_sports_week')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = SportsWeekForm(instance=sports_week)
+
+    return render(request, 'faculty/f_add_sports_week.html', {'form': form, 'edit': True, 'week': sports_week})
+
+
+@login_required
+def f_manage_sports(request, week_id):
+    """Manage sports under a specific sports week"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sports_week = SportsWeek.objects.get(id=week_id, created_by=faculty)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    except SportsWeek.DoesNotExist:
+        messages.error(request, "Sports Week not found.")
+        return redirect('faculty_list_sports_week')
+
+    sports = Sport.objects.filter(sports_week=sports_week).annotate(
+        registration_count=Count('registrations')
+    )
+
+    context = {
+        'sports_week': sports_week,
+        'sports': sports,
+        'today': timezone.now(),
+    }
+    return render(request, 'faculty/f_manage_sports.html', context)
+
+
+@login_required
+def f_add_sport(request, week_id):
+    """Add a sport to a specific sports week"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sports_week = SportsWeek.objects.get(id=week_id, created_by=faculty)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    except SportsWeek.DoesNotExist:
+        messages.error(request, "Sports Week not found.")
+        return redirect('faculty_list_sports_week')
+
+    if request.method == 'POST':
+        form = SportForm(request.POST)
+        if form.is_valid():
+            sport = form.save(commit=False)
+            sport.sports_week = sports_week
+            sport.save()
+            messages.success(request, f"Sport '{sport.sport_name}' added successfully!")
+            return redirect('faculty_manage_sports', week_id=week_id)
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = SportForm()
+
+    return render(request, 'faculty/f_add_sport.html', {'form': form, 'sports_week': sports_week})
+
+
+@login_required
+def f_edit_sport(request, sport_id):
+    """Edit an existing sport"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sport = Sport.objects.get(id=sport_id, sports_week__created_by=faculty)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+        return redirect('faculty_list_sports_week')
+
+    if request.method == 'POST':
+        form = SportForm(request.POST, instance=sport)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Sport '{sport.sport_name}' updated successfully!")
+            return redirect('faculty_manage_sports', week_id=sport.sports_week.id)
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = SportForm(instance=sport)
+
+    return render(request, 'faculty/f_add_sport.html', {
+        'form': form,
+        'sports_week': sport.sports_week,
+        'edit': True,
+        'sport': sport,
+    })
+
+
+@login_required
+def f_delete_sport(request, sport_id):
+    """Delete a sport"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sport = Sport.objects.get(id=sport_id, sports_week__created_by=faculty)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+        return redirect('faculty_list_sports_week')
+
+    week_id = sport.sports_week.id
+    if request.method == 'POST':
+        sport_name = sport.sport_name
+        sport.delete()
+        messages.success(request, f"Sport '{sport_name}' deleted successfully.")
+
+    return redirect('faculty_manage_sports', week_id=week_id)
+
+
+@login_required
+def f_view_registrations(request, sport_id):
+    """View all registrations for a specific sport"""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sport = Sport.objects.get(id=sport_id, sports_week__created_by=faculty)
+    except Faculty.DoesNotExist:
+        messages.error(request, "Faculty profile not found.")
+        return redirect('faculty_dash')
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+        return redirect('faculty_list_sports_week')
+
+    registrations = SportRegistration.objects.filter(sport=sport).select_related('student')
+    context = {
+        'sport': sport,
+        'registrations': registrations,
+    }
+    return render(request, 'faculty/f_view_registrations.html', context)
+
+
+# ===================================================
+# STUDENT – Sports Week Views
+# ===================================================
+
+@login_required
+def student_sports_week_list(request):
+    """Students view all active/upcoming sports weeks"""
+    sports_weeks = SportsWeek.objects.filter(
+        status__in=['upcoming', 'active']
+    ).annotate(sport_count=Count('sports')).order_by('start_date')
+
+    return render(request, 'students/sports_week_list.html', {'sports_weeks': sports_weeks})
+
+
+@login_required
+def student_sports_week_detail(request, week_id):
+    """Students view the details of a sports week and its sports"""
+    try:
+        sports_week = SportsWeek.objects.get(id=week_id)
+    except SportsWeek.DoesNotExist:
+        messages.error(request, "Sports Week not found.")
+        return redirect('student_sports_week_list')
+
+    try:
+        student = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        student = None
+
+    sports = Sport.objects.filter(sports_week=sports_week).annotate(
+        registration_count=Count('registrations')
+    )
+
+    registered_sport_ids = []
+    if student:
+        registered_sport_ids = list(
+            SportRegistration.objects.filter(student=student, sport__sports_week=sports_week)
+            .values_list('sport_id', flat=True)
+        )
+
+    context = {
+        'sports_week': sports_week,
+        'sports': sports,
+        'registered_sport_ids': registered_sport_ids,
+        'student': student,
+    }
+    return render(request, 'students/sports_week_detail.html', context)
+
+
+@login_required
+def student_register_sport(request, sport_id):
+    """Student registers for a sport"""
+    try:
+        student = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect('student_dash')
+
+    try:
+        sport = Sport.objects.get(id=sport_id)
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+        return redirect('student_sports_week_list')
+
+    if timezone.now() > sport.registration_deadline:
+        messages.error(request, "Registration deadline has passed for this sport.")
+        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
+
+    if SportRegistration.objects.filter(student=student, sport=sport).exists():
+        messages.warning(request, "You are already registered for this sport.")
+        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
+
+    if sport.registrations.count() >= sport.max_participants:
+        messages.error(request, "This sport has reached maximum participant capacity.")
+        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
+
+    if request.method == 'POST':
+        team_name = request.POST.get('team_name', '').strip()
+        additional_notes = request.POST.get('additional_notes', '').strip()
+        SportRegistration.objects.create(
+            student=student,
+            sport=sport,
+            team_name=team_name or None,
+            additional_notes=additional_notes or None,
+        )
+        sport.current_participants += 1
+        sport.save()
+        messages.success(request, f"Successfully registered for {sport.sport_name}!")
+        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
+
+    return render(request, 'students/sport_detail.html', {'sport': sport})
+
+
+@login_required
+def student_my_sport_registrations(request):
+    """View all of a student's sport registrations"""
+    try:
+        student = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect('student_dash')
+
+    registrations = SportRegistration.objects.filter(student=student).select_related(
+        'sport__sports_week'
+    ).order_by('-registration_date')
+
+    return render(request, 'students/my_sport_registrations.html', {'registrations': registrations})
+
+
+@login_required
+def my_team(request):
+    """View teams the student is a member of or captains"""
+    try:
+        student = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect('student_dash')
+
+    teams_as_member = TeamMember.objects.filter(student=student).select_related('team__sport')
+    teams_as_captain = Team.objects.filter(captain=student).prefetch_related('members__student')
+
+    return render(request, 'students/my_teams.html', {
+        'teams_as_member': teams_as_member,
+        'teams_as_captain': teams_as_captain,
+    })
 
 
   

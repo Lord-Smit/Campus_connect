@@ -531,6 +531,13 @@
         </a>
       </div>
       <div class="nav-item">
+        <a href="{% url 'faculty_sports_week' %}"
+          class="{% if request.resolver_match.url_name == 'faculty_sports_week' or request.resolver_match.url_name == 'faculty_list_sports_week' or request.resolver_match.url_name == 'faculty_add_sports_week' or request.resolver_match.url_name == 'faculty_manage_sports' %}active{% endif %}">
+          <i class="fa-solid fa-trophy"></i>
+          <span>Sports Week</span>
+        </a>
+      </div>
+      <div class="nav-item">
         <a href="{% url 'faculty_report' %}"
           class="{% if request.resolver_match.url_name == 'faculty_report' %}active{% endif %}">
           <i class="fa-solid fa-circle-exclamation"></i>

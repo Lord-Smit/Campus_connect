@@ -1,0 +1,542 @@
+{% extends 'base.html' %}
+
+{% block title %}My Teams - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .page-header p {
+            font-size: 16px;
+            color: #64748b;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 20px 28px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-header i {
+            font-size: 28px;
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .team-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #14b8a6 0%, #06b6d4 100%);
+        }
+
+        .team-card.captain::before {
+            background: linear-gradient(90deg, #f59e0b 0%, #f97316 100%);
+        }
+
+        .team-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(20, 184, 166, 0.2);
+        }
+
+        .team-role-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .role-captain {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+        }
+
+        .role-member {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+        }
+
+        .team-header {
+            margin-bottom: 20px;
+        }
+
+        .team-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+            padding-right: 80px;
+        }
+
+        .team-sport {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+            color: #0f766e;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .team-info {
+            margin: 20px 0;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .info-label i {
+            width: 20px;
+            color: #14b8a6;
+            text-align: center;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .member-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            color: white;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .team-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(20, 184, 166, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(6, 182, 212, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-state i {
+            font-size: 72px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 16px;
+            display: inline-flex;
+        }
+
+        @media (max-width: 768px) {
+            .teams-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+
+            .team-card {
+                padding: 20px;
+            }
+
+            .team-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+        <div class="page-header">
+            <h1><i class="fas fa-users-cog"></i> My Teams</h1>
+            <p>Manage your team sports registrations and memberships</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fas fa-info-circle"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Teams as Captain -->
+        <div class="section-header">
+            <i class="fas fa-crown"></i>
+            <h2>Teams as Captain</h2>
+        </div>
+
+        {% if captain_teams %}
+        <div class="teams-grid">
+            {% for team in captain_teams %}
+            <div class="team-card captain">
+                <span class="team-role-badge role-captain">
+                    <i class="fas fa-crown"></i> Captain
+                </span>
+
+                <div class="team-header">
+                    <h3 class="team-name">{{ team.team_name }}</h3>
+                    <span class="team-sport">
+                        <i class="fas fa-trophy"></i>
+                        {{ team.sport.sport_name }}
+                    </span>
+                </div>
+
+                <div class="team-info">
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-users"></i>
+                            Team Members
+                        </span>
+                        <span class="member-count">
+                            {{ team.get_member_count }}/{{ team.total_members }}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            Class
+                        </span>
+                        <span class="info-value">{{ team.student_class }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-flag"></i>
+                            Status
+                        </span>
+                        <span class="status-badge status-{{ team.status }}">
+                            {{ team.status|title }}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-calendar"></i>
+                            Event
+                        </span>
+                        <span class="info-value">{{ team.sport.sports_week.event_name }}</span>
+                    </div>
+                </div>
+
+                <div class="team-actions">
+                    <a href="{% url 'team_details' team.id %}" class="btn btn-primary">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    {% if not team.is_full %}
+                    <a href="{% url 'add_team_members' team.id %}" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Add Members
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-crown"></i>
+            <h3>No Teams Created Yet</h3>
+            <p>You haven't created any teams. Register for a team sport to create your team!</p>
+            <a href="{% url 'student_sports_week_list' %}" class="btn btn-primary btn-large">
+                <i class="fas fa-plus"></i> Browse Sports Events
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Teams as Member -->
+        <div class="section-header" style="margin-top: 48px;">
+            <i class="fas fa-user-friends"></i>
+            <h2>Teams as Member</h2>
+        </div>
+
+        {% if member_teams %}
+        <div class="teams-grid">
+            {% for team in member_teams %}
+            <div class="team-card">
+                <span class="team-role-badge role-member">
+                    <i class="fas fa-user"></i> Member
+                </span>
+
+                <div class="team-header">
+                    <h3 class="team-name">{{ team.team_name }}</h3>
+                    <span class="team-sport">
+                        <i class="fas fa-trophy"></i>
+                        {{ team.sport.sport_name }}
+                    </span>
+                </div>
+
+                <div class="team-info">
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-user-tie"></i>
+                            Captain
+                        </span>
+                        <span class="info-value">{{ team.captain.name }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-users"></i>
+                            Team Members
+                        </span>
+                        <span class="member-count">
+                            {{ team.get_member_count }}/{{ team.total_members }}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            Class
+                        </span>
+                        <span class="info-value">{{ team.student_class }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">
+                            <i class="fas fa-calendar"></i>
+                            Event
+                        </span>
+                        <span class="info-value">{{ team.sport.sports_week.event_name }}</span>
+                    </div>
+                </div>
+
+                <div class="team-actions">
+                    <a href="{% url 'team_details' team.id %}" class="btn btn-info">
+                        <i class="fas fa-eye"></i> View Team Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-user-friends"></i>
+            <h3>Not a Member of Any Team</h3>
+            <p>You haven't joined any teams yet. Wait for team captains to add you as a member!</p>
+            <a href="{% url 'student_sports_week_list' %}" class="btn btn-info btn-large">
+                <i class="fas fa-search"></i> View Sports Events
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
+{% endblock %}

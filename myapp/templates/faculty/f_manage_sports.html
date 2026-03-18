@@ -1,0 +1,492 @@
+{% extends 'base2.html' %}
+
+{% block title %}Manage Sports - {{ sports_week.event_name }} - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .main-content {
+            padding: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb a {
+            color: #1e3c72;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Sports Week Header Card */
+        .week-header-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(30, 60, 114, 0.3);
+        }
+
+        .week-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .week-info h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .week-meta {
+            font-size: 16px;
+            opacity: 0.95;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .week-meta i {
+            margin-right: 6px;
+        }
+
+        .week-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .week-stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 16px 24px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .week-stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .week-stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .add-sport-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 24px;
+            background: white;
+            color: #1e3c72;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-bottom: 28px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-sport-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Sports Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        table th,
+        table td {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        table th:first-child,
+        table td:first-child {
+            text-align: left;
+        }
+
+        table th {
+            background-color: #f9fafb;
+            color: #374151;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .sport-row {
+            transition: all 0.2s ease;
+        }
+
+        .sport-row:hover {
+            background-color: #f9fafb;
+        }
+
+        .sport-name {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 15px;
+        }
+
+        /* Sport Type Badge */
+        .type-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .type-individual {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .type-team {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Capacity Progress */
+        .capacity-wrapper {
+            max-width: 180px;
+            margin: 0 auto;
+        }
+
+        .capacity-progress {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .capacity-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .capacity-bar.low {
+            background: linear-gradient(90deg, #059669, #10b981);
+        }
+
+        .capacity-bar.medium {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .capacity-bar.high {
+            background: linear-gradient(90deg, #dc2626, #ef4444);
+        }
+
+        .capacity-text {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .capacity-text.low {
+            color: #059669;
+        }
+
+        .capacity-text.medium {
+            color: #f59e0b;
+        }
+
+        .capacity-text.high {
+            color: #dc2626;
+        }
+
+        /* Deadline Indicators */
+        .deadline-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .deadline-expired {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .deadline-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .deadline-active {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+        }
+
+        /* No Data State */
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .no-data i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+            color: #d1d5db;
+        }
+
+        .no-data a {
+            color: #1e3c72;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .no-data a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .week-header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .week-stats {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .week-stat-item {
+                width: 100%;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            table th,
+            table td {
+                padding: 14px 10px;
+            }
+
+            .action-btns {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="main-content">
+        <div class="breadcrumb">
+            <a href="{% url 'faculty_list_sports_week' %}">
+                <i class="fa-solid fa-arrow-left"></i> Back to Sports Weeks
+            </a>
+        </div>
+
+        <!-- Sports Week Header Card -->
+        <div class="week-header-card">
+            <div class="week-header-content">
+                <div class="week-info">
+                    <h1>
+                        <i class="fa-solid fa-trophy"></i>
+                        {{ sports_week.event_name }}
+                    </h1>
+                    <div class="week-meta">
+                        <span><i class="fa-solid fa-calendar"></i> {{ sports_week.start_date|date:"M d, Y" }} - {{
+                            sports_week.end_date|date:"M d, Y" }}</span>
+                        <span><i class="fa-solid fa-info-circle"></i> Status: {{ sports_week.get_status_display
+                            }}</span>
+                    </div>
+                </div>
+                <div class="week-stats">
+                    <div class="week-stat-item">
+                        <div class="week-stat-value">{{ sports.count }}</div>
+                        <div class="week-stat-label">Total Sports</div>
+                    </div>
+                    <div class="week-stat-item">
+                        <div class="week-stat-value">{{ sports|length }}</div>
+                        <div class="week-stat-label">Registrations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="{% url 'faculty_add_sport' sports_week.id %}" class="add-sport-btn">
+            <i class="fa-solid fa-plus"></i> Add Sport
+        </a>
+
+        {% if sports %}
+        <table cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Sport Name</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Registrations</th>
+                    <th>Registration Deadline</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sport in sports %}
+                {% widthratio sport.current_participants sport.max_participants 100 as percentage %}
+
+                <tr class="sport-row">
+                    <td>
+                        <div class="sport-name">{{ sport.sport_name }}</div>
+                    </td>
+                    <td>
+                        <span class="type-badge type-{{ sport.sport_type }}">
+                            {{ sport.get_sport_type_display }}
+                        </span>
+                    </td>
+                    <td>{{ sport.max_participants }}</td>
+                    <td>
+                        <div class="capacity-wrapper">
+                            <div class="capacity-progress">
+                                <div class="capacity-bar {% if percentage >= 90 %}high{% elif percentage >= 60 %}medium{% else %}low{% endif %}"
+                                    style="width: {{ percentage }} %"></div>
+                            </div>
+                            <div
+                                class="capacity-text {% if percentage >= 90 %}high{% elif percentage >= 60 %}medium{% else %}low{% endif %}">
+                                {{ sport.current_participants }} / {{ sport.max_participants }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span
+                            class="deadline-badge {% if sport.registration_deadline < today %}deadline-expired{% else %}deadline-active{% endif %}">
+                            <i class="fa-solid fa-clock"></i>
+                            {{ sport.registration_deadline|date:"M d, Y H:i" }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{% url 'faculty_view_registrations' sport.id %}" class="btn-sm btn-primary"
+                                title="View Registrations">
+                                <i class="fa-solid fa-users"></i> ({{ sport.registration_count }})
+                            </a>
+                            <a href="{% url 'faculty_edit_sport' sport.id %}" class="btn-sm btn-success" title="Edit">
+                                <i class="fa-solid fa-edit"></i>
+                            </a>
+                            <form method="post" action="{% url 'faculty_delete_sport' sport.id %}"
+                                style="display: inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this sport?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sm btn-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">
+            <i class="fa-solid fa-futbol"></i>
+            <p>No sports added yet. <a href="{% url 'faculty_add_sport' sports_week.id %}">Add your first sport</a></p>
+        </div>
+        {% endif %}
+    </main>
+</body>
+
+</html>
+{% endblock %}

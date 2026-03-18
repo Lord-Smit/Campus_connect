@@ -1,0 +1,111 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}Add Team Members - {{ team.team_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus"></i> Add Team Members
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">{{ team.team_name }}</h5>
+                                    <p class="card-text">
+                                        <strong>Sport:</strong> {{ team.sport.sport_name }}<br>
+                                        <strong>Total Members:</strong> {{ team.total_members }}<br>
+                                        <span class="badge bg-{% if team.is_full %}success{% else %}warning{% endif %}">
+                                            {{ team.get_member_count }}/{{ team.total_members }} Added
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="alert alert-info">
+                                <h5><i class="fas fa-info-circle"></i> Instructions</h5>
+                                <ul class="mb-0">
+                                    <li>Add {{ members_needed }} more team member(s)</li>
+                                    <li>All members must be from <strong>{{ team.student_class }}</strong></li>
+                                    <li>Fill in the details below for each member</li>
+                                    <li>Fields marked with * are required</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <h5 class="mt-4 mb-3 text-primary">
+                            <i class="fas fa-users"></i> Team Members
+                        </h5>
+                        
+                        {% for form in member_forms %}
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <strong>Member #{{ forloop.counter }}</strong>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Student Name {% if forloop.counter == 1 %}*{% endif %}</label>
+                                            {{ form.student_name }}
+                                            {% if form.student_name.errors %}
+                                                <div class="text-danger small">{{ form.student_name.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Roll Number {% if forloop.counter == 1 %}*{% endif %}</label>
+                                            {{ form.roll_no }}
+                                            {% if form.roll_no.errors %}
+                                                <div class="text-danger small">{{ form.roll_no.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Class/Year *</label>
+                                            {{ form.student_class }}
+                                            {% if form.student_class.errors %}
+                                                <div class="text-danger small">{{ form.student_class.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-0">
+                                            <label class="form-label">Phone (Optional)</label>
+                                            {{ form.phone }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> Save Team Members
+                            </button>
+                            <a href="{% url 'my_team' %}" class="btn btn-secondary btn-lg ms-2">
+                                <i class="fas fa-skip"></i> Skip / Add Later
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

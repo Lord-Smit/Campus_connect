@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Student, Faculty, Event, Club, ClubRequest, Internship, InternshipRegistration, Report, StudyMaterial
+from .models import Student, Faculty, Event, Club, ClubRequest, Internship, InternshipRegistration, Report, StudyMaterial, SportsWeek, Sport
 
 
 class StudentSignupForm(UserCreationForm):
@@ -249,7 +249,7 @@ class FacultyProfileForm(forms.ModelForm):
     class Meta:
         model = Faculty
         fields = ['phone', 'office_location', 'qualification', 'specialization', 'experience_years',
-                  'gender', 'dob', 'linkedin_url', 'profile_picture_url']
+                  'gender', 'dob', 'linkedin_url', 'profile_picture_url', 'profile_picture']
         widgets = {
             'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+91 9876543210'}),
             'office_location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Room 101, Block A'}),
@@ -260,6 +260,7 @@ class FacultyProfileForm(forms.ModelForm):
             'dob': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'linkedin_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://linkedin.com/in/yourprofile (optional)', 'required': False}),
             'profile_picture_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://example.com/photo.jpg (optional)', 'required': False}),
+            'profile_picture': forms.ClearableFileInput(attrs={'class': 'form-control', 'required': False}),
         }
         labels = {
             'phone': 'Phone Number',
@@ -271,6 +272,7 @@ class FacultyProfileForm(forms.ModelForm):
             'dob': 'Date of Birth',
             'linkedin_url': 'LinkedIn Profile URL (Optional)',
             'profile_picture_url': 'Profile Picture URL (Optional)',
+            'profile_picture': 'Upload Profile Photo',
         }
 
 
@@ -308,11 +310,51 @@ class StudyMaterialForm(forms.ModelForm):
         fields = ['title', 'department', 'file', 'description']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter title'}),
-            'department': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Computer Science'}),  # Or Select if choices are known
+            'department': forms.Select(attrs={'class': 'form-control'}),  # Changed to Select for dropdown
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Enter description'}),
             'file': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
         labels = {
             'file': 'Upload File',
             'department': 'Department'
+        }
+
+
+class SportsWeekForm(forms.ModelForm):
+    class Meta:
+        model = SportsWeek
+        fields = ['event_name', 'description', 'start_date', 'end_date', 'status']
+        widgets = {
+            'event_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Annual Sports Week 2026'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Describe the sports week...'}),
+            'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'end_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'status': forms.Select(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'event_name': 'Event Name',
+            'description': 'Description (Optional)',
+            'start_date': 'Start Date',
+            'end_date': 'End Date',
+            'status': 'Status',
+        }
+
+
+class SportForm(forms.ModelForm):
+    class Meta:
+        model = Sport
+        fields = ['sport_name', 'sport_type', 'rules', 'max_participants', 'registration_deadline']
+        widgets = {
+            'sport_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Cricket, Football'}),
+            'sport_type': forms.Select(attrs={'class': 'form-control'}),
+            'rules': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Enter rules and regulations...'}),
+            'max_participants': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'e.g., 20'}),
+            'registration_deadline': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+        }
+        labels = {
+            'sport_name': 'Sport Name',
+            'sport_type': 'Sport Type',
+            'rules': 'Rules & Regulations',
+            'max_participants': 'Max Participants',
+            'registration_deadline': 'Registration Deadline',
         }

@@ -51,6 +51,7 @@ class Faculty(models.Model):
     date_of_joining = models.DateField(null=True, blank=True)
     linkedin_url = models.URLField(max_length=500, null=True, blank=True, verbose_name="LinkedIn Profile")
     profile_picture_url = models.URLField(max_length=500, null=True, blank=True)
+    profile_picture = models.ImageField(upload_to='faculty_pics/', null=True, blank=True)
     gender = models.CharField(max_length=10, null=True, blank=True, choices=[('Male', 'Male'), ('Female', 'Female'), ('Other', 'Other')])
     dob = models.DateField(null=True, blank=True, verbose_name="Date of Birth")
     profile_completed = models.BooleanField(default=False, verbose_name="Profile Completed")
@@ -146,12 +147,26 @@ class InternshipRegistration(models.Model):
 
 
 
+DEPARTMENT_CHOICES = [
+    ('Computer Science', 'Computer Science & Engineering'),
+    ('Information Technology', 'Information Technology'),
+    ('Mechanical', 'Mechanical Engineering'),
+    ('Civil', 'Civil Engineering'),
+    ('Electrical', 'Electrical Engineering'),
+    ('Electronics', 'Electronics & Communication'),
+    ('Applied Sciences', 'Applied Sciences / Mathematics'),
+    ('MBA', 'Business Administration (MBA)'),
+    ('Pharmacy', 'Pharmacy'),
+    ('General', 'General'),
+    ('Other', 'Other'),
+]
+
 # ----------------------------
 # Study Material Model
 # ----------------------------
 class StudyMaterial(models.Model):
     title = models.CharField(max_length=200)
-    department = models.CharField(max_length=100, default='General')
+    department = models.CharField(max_length=100, choices=DEPARTMENT_CHOICES, default='General')
     file = models.FileField(upload_to='study_materials/', blank=True, null=True)
     description = models.TextField(blank=True, null=True)
     faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name="study_materials")
@@ -167,6 +182,9 @@ class StudyMaterial(models.Model):
 class StudentClubRegistration(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="club_registrations")
     club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="student_registrations")
+
+    class Meta:
+        unique_together = ('student', 'club')  # prevent duplicate club registrations
 
     def __str__(self):
         return f"{self.student.name} → {self.club.name}"
@@ -187,7 +205,7 @@ class StudentEventRegistration(models.Model):
         unique_together = ('student', 'event')
 
     def __str__(self):
-        return f"{self.student.name} → {self.event.name}"
+        return f"{self.student.name} → {self.event.event_name}"
 
 
 # ----------------------------
@@ -201,15 +219,27 @@ class ClubRequest(models.Model):
     ]
     
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="club_requests")
+    club = models.ForeignKey('Club', on_delete=models.SET_NULL, null=True, blank=True, related_name='club_requests')
     club_name = models.CharField(max_length=100)
-    club_leader = models.CharField(max_length=100)
+    club_leader = models.CharField(max_length=100, null=True, blank=True)
     description = models.TextField()
     department = models.CharField(max_length=100)
     reason = models.TextField(help_text="Why do you want to start this club?")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
-    
+
+    def save(self, *args, **kwargs):
+        """Auto-set reviewed_at when status changes from pending to approved/rejected."""
+        if self.pk:
+            try:
+                old = ClubRequest.objects.get(pk=self.pk)
+                if old.status == 'pending' and self.status in ('approved', 'rejected'):
+                    self.reviewed_at = timezone.now()
+            except ClubRequest.DoesNotExist:
+                pass
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.club_name} - {self.student.name} ({self.status})"
 
@@ -254,9 +284,102 @@ class Report(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
     
+    def clean(self):
+        """Ensure at least one reporter (student or faculty) is always present."""
+        from django.core.exceptions import ValidationError
+        if not self.student and not self.faculty:
+            raise ValidationError("A report must have either a student or faculty reporter.")
+
     def __str__(self):
         reporter_name = self.student.name if self.student else (self.faculty.name if self.faculty else "Unknown")
         return f"{self.title} - {reporter_name} ({self.status})"
-    
+
     class Meta:
         ordering = ['-created_at']
+
+
+# ----------------------------
+# Sports Week Models
+# ----------------------------
+class SportsWeek(models.Model):
+    STATUS_CHOICES = [
+        ('upcoming', 'Upcoming'),
+        ('active', 'Active'),
+        ('completed', 'Completed'),
+    ]
+    event_name = models.CharField(max_length=200)
+    description = models.TextField(blank=True, null=True)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='upcoming')
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name='sports_weeks')
+
+    class Meta:
+        ordering = ['-start_date']
+
+    def __str__(self):
+        return self.event_name
+
+
+class Sport(models.Model):
+    SPORT_TYPE_CHOICES = [
+        ('individual', 'Individual'),
+        ('team', 'Team'),
+    ]
+    sports_week = models.ForeignKey(SportsWeek, on_delete=models.CASCADE, related_name='sports')
+    sport_name = models.CharField(max_length=100)
+    sport_type = models.CharField(max_length=20, choices=SPORT_TYPE_CHOICES, default='individual')
+    rules = models.TextField(help_text='Rules and regulations for this sport')
+    max_participants = models.IntegerField(help_text='Maximum number of participants allowed')
+    current_participants = models.IntegerField(default=0)
+    registration_deadline = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sport_name']
+
+    def __str__(self):
+        return f"{self.sport_name} ({self.sports_week.event_name})"
+
+
+class SportRegistration(models.Model):
+    sport = models.ForeignKey(Sport, on_delete=models.CASCADE, related_name='registrations')
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='sport_registrations')
+    team_name = models.CharField(max_length=100, blank=True, null=True, help_text='For team sports only')
+    additional_notes = models.TextField(blank=True, null=True)
+    registration_date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-registration_date']
+        unique_together = [('student', 'sport')]
+
+    def __str__(self):
+        return f"{self.student.name} → {self.sport.sport_name}"
+
+
+# ----------------------------
+# Team Models (migration 0021)
+# ----------------------------
+class Team(models.Model):
+    sport = models.ForeignKey(Sport, on_delete=models.CASCADE, related_name='teams', null=True, blank=True)
+    team_name = models.CharField(max_length=100)
+    captain = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='captained_teams', null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.team_name
+
+
+class TeamMember(models.Model):
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='members')
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='team_memberships')
+
+    class Meta:
+        unique_together = ('team', 'student')
+
+    def __str__(self):
+        return f"{self.student.name} in {self.team.team_name}"

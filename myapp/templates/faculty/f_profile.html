@@ -220,7 +220,7 @@
 <div class="profile-wrapper">
   <div class="profile-header">
     <img
-      src="{% if faculty.profile_picture_url %}{{ faculty.profile_picture_url }}{% else %}https://via.placeholder.com/150{% endif %}"
+      src="{% if faculty.profile_picture %}{{ faculty.profile_picture.url }}{% elif faculty.profile_picture_url %}{{ faculty.profile_picture_url }}{% else %}https://via.placeholder.com/150{% endif %}"
       alt="Faculty" class="profile-avatar">
     <div class="profile-info">
       <h1>{{ faculty.name }}</h1>
@@ -252,13 +252,11 @@
       </div>
       <div class="info-row">
         <div class="info-label">Qualification</div>
-        <div class="info-value">{% if faculty.qualification %}{{ faculty.qualification }}{% else %}Not specified{% endif
-          %}</div>
+        <div class="info-value">{% if faculty.qualification %}{{ faculty.qualification }}{% else %}Not specified{% endif %}</div>
       </div>
       <div class="info-row">
         <div class="info-label">Specialization</div>
-        <div class="info-value">{% if faculty.specialization %}{{ faculty.specialization }}{% else %}Not specified{%
-          endif %}</div>
+        <div class="info-value">{% if faculty.specialization %}{{ faculty.specialization }}{% else %}Not specified{% endif %}</div>
       </div>
       <div class="info-row">
         <div class="info-label">Experience</div>
@@ -267,8 +265,7 @@
       </div>
       <div class="info-row">
         <div class="info-label">Office</div>
-        <div class="info-value">{% if faculty.office_location %}{{ faculty.office_location }}{% else %}Not specified{%
-          endif %}</div>
+        <div class="info-value">{% if faculty.office_location %}{{ faculty.office_location }}{% else %}Not specified{% endif %}</div>
       </div>
     </div>
     <div class="info-card">

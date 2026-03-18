@@ -1,0 +1,472 @@
+{% extends 'base2.html' %}
+
+{% block title %}Sports Week Management - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Week Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .main-content {
+            padding: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h1 i {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .stat-card.primary::before {
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .stat-card.success::before {
+            background: linear-gradient(90deg, #059669 0%, #047857 100%);
+        }
+
+        .stat-card.info::before {
+            background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .stat-card.warning::before {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+        }
+
+        .stat-icon.primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .stat-icon.info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .stat-content h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 6px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: #9ca3af;
+        }
+
+        /* Quick Actions */
+        .quick-actions-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #1e3c72;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .action-card:hover {
+            border-color: #1e3c72;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(30, 60, 114, 0.2);
+        }
+
+        .action-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .action-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .action-card-icon.primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .action-card-icon.success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+        }
+
+        .action-card-icon.info {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+
+        .action-card h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .action-card p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .activity-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 16px;
+            padding: 18px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-item:first-child {
+            padding-top: 0;
+        }
+
+        .activity-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+
+        .activity-content p {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        .no-activity {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+
+        .no-activity i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+            color: #d1d5db;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="main-content">
+        <div class="page-header">
+            <h1><i class="fa-solid fa-trophy"></i> Sports Week Management</h1>
+            <p>Manage sports events, track registrations, and organize your Sports Week activities</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Total Events</h3>
+                        <div class="stat-value">{{ total_sports_weeks }}</div>
+                        <div class="stat-label">Sports Weeks Created</div>
+                    </div>
+                    <div class="stat-icon primary">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Active Sports</h3>
+                        <div class="stat-value">{{ active_sports }}</div>
+                        <div class="stat-label">Currently Open</div>
+                    </div>
+                    <div class="stat-icon success">
+                        <i class="fa-solid fa-futbol"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card info">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Registrations</h3>
+                        <div class="stat-value">{{ total_registrations }}</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-icon info">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-header">
+                    <div class="stat-content">
+                        <h3>Upcoming</h3>
+                        <div class="stat-value">{{ upcoming_deadlines }}</div>
+                        <div class="stat-label">Deadlines This Week</div>
+                    </div>
+                    <div class="stat-icon warning">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-section">
+            <h2 class="section-title">
+                <i class="fa-solid fa-bolt"></i>
+                Quick Actions
+            </h2>
+            <div class="quick-actions">
+                <a href="{% url 'faculty_add_sports_week' %}" class="action-card">
+                    <div class="action-card-icon primary">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <h3>Create Sports Week</h3>
+                    <p>Start a new Sports Week event with custom dates and description</p>
+                </a>
+
+                <a href="{% url 'faculty_list_sports_week' %}" class="action-card">
+                    <div class="action-card-icon success">
+                        <i class="fa-solid fa-list"></i>
+                    </div>
+                    <h3>View All Sports Weeks</h3>
+                    <p>Browse, manage and view all Sports Week events</p>
+                </a>
+
+                <a href="{% url 'faculty_list_sports_week' %}" class="action-card">
+                    <div class="action-card-icon info">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h3>View Reports</h3>
+                    <p>Access registration data and analytics</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section">
+            <h2 class="section-title">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Recent Activity
+            </h2>
+            <div class="activity-list">
+                {% if recent_registrations %}
+                {% for reg in recent_registrations %}
+                <div class="activity-item">
+                    <div class="activity-icon-wrapper">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>{{ reg.student.name }} registered for {{ reg.sport.sport_name }}</h4>
+                        <p>{{ reg.sport.sports_week.event_name }}</p>
+                        <span class="activity-time">{{ reg.registration_date|timesince }} ago</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="no-activity">
+                    <i class="fa-solid fa-inbox"></i>
+                    <p>No recent activity. Create a Sports Week to get started!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
+{% endblock %}

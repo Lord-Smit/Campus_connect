@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Material - Campus Connect{% endblock %}
+{% block content %}
+<style>
+    .page-header {
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .header-info h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-info h1 i {
+        color: #14b8a6;
+    }
+
+    .header-info p {
+        font-size: 15px;
+        color: #64748b;
+    }
+
+    .filter-section {
+        background: white;
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-section label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .filter-section select {
+        border: none;
+        background: transparent;
+        font-size: 14px;
+        color: #1e293b;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        padding: 4px 8px;
+    }
+
+    /* Material Cards Grid */
+    .material-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 24px;
+    }
+
+    .material-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .material-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        border-color: #14b8a6;
+    }
+
+    .card-top {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .file-icon {
+        width: 48px;
+        height: 48px;
+        background: #f0fdfa;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #14b8a6;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .material-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+        line-height: 1.4;
+    }
+
+    .dept-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .material-desc {
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+
+    .card-footer {
+        padding-top: 16px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .faculty-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .faculty-img {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .faculty-name {
+        font-size: 13px;
+        color: #475569;
+        font-weight: 600;
+    }
+
+    .download-btn {
+        background: #14b8a6;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .download-btn:hover {
+        background: #0d9488;
+        transform: scale(1.02);
+    }
+
+    @media (max-width: 640px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .filter-section {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <div class="header-info">
+        <h1><i class="fa-solid fa-book-open"></i> Study Material</h1>
+        <p>Access lecture notes, assignments, and resource materials</p>
+    </div>
+
+    <div class="filter-section">
+        <label for="deptFilter"><i class="fa-solid fa-filter"></i> Filter:</label>
+        <form method="GET" id="deptForm">
+            <select name="department" id="deptFilter" onchange="document.getElementById('deptForm').submit()">
+                <option value="All" {% if selected_dept == 'All' %}selected{% endif %}>All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept }}" {% if selected_dept == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="material-grid">
+    {% if materials %}
+    {% for material in materials %}
+    <div class="material-card">
+        <div class="card-top">
+            <div class="file-icon">
+                <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div>
+                <div class="material-title">{{ material.title }}</div>
+                <div class="dept-badge">{{ material.department }}</div>
+            </div>
+        </div>
+
+        <div class="material-desc">
+            {{ material.description|default:"No description provided." }}
+        </div>
+
+        <div class="card-footer">
+            <div class="faculty-info">
+                <div class="faculty-img">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="faculty-name">{{ material.faculty.name }}</div>
+            </div>
+
+            {% if material.file %}
+            <a href="{{ material.file.url }}" class="download-btn" target="_blank">
+                <i class="fa-solid fa-download"></i> Download
+            </a>
+            {% else %}
+            <span style="color: #94a3b8; font-size: 12px;">No file attached</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #64748b;">
+        <i class="fa-solid fa-folder-open"
+            style="font-size: 64px; margin-bottom: 20px; display: block; color: #cbd5e1;"></i>
+        <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 12px; color: #475569;">No Materials Found</h2>
+        <p style="font-size: 16px;">Try changing the department filter or check back later.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

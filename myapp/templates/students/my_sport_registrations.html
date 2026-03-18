@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block title %}My Sport Registrations - Campus Connect{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .page-header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-header h1 i {
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            font-size: 17px;
+            color: #64748b;
+        }
+
+        .registrations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .registration-card {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .registration-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #14b8a6 0%, #06b6d4 100%);
+        }
+
+        .registration-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(20, 184, 166, 0.25);
+        }
+
+        .sport-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .sport-icon i {
+            font-size: 32px;
+            color: white;
+        }
+
+        .sport-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .event-name {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+
+        .info-list {
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .info-item i {
+            width: 20px;
+            color: #14b8a6;
+            font-size: 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .badge-individual {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-team {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #d1fae5;
+            color: #065f46;
+            margin-top: 8px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+            grid-column: 1 / -1;
+        }
+
+        .no-data i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: block;
+            color: #d1d5db;
+        }
+
+        .no-data h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .no-data p {
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        .browse-btn {
+            background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(20, 184, 166, 0.3);
+        }
+
+        @media (max-width: 640px) {
+            .registrations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <h1><i class="fa-solid fa-clipboard-check"></i>My Sport Registrations</h1>
+        <p>Track all your sports registrations in one place</p>
+    </div>
+
+    <div class="registrations-grid">
+        {% if registrations %}
+        {% for reg in registrations %}
+        <div class="registration-card">
+            <div class="sport-icon">
+                <i class="fa-solid fa-medal"></i>
+            </div>
+
+            <div class="sport-title">{{ reg.sport.sport_name }}</div>
+            <div class="event-name">{{ reg.sport.sports_week.event_name }}</div>
+
+            <span class="badge badge-{{ reg.sport.sport_type }}">
+                {{ reg.sport.get_sport_type_display }}
+            </span>
+
+            <div class="info-list">
+                <div class="info-item">
+                    <i class="fa-solid fa-calendar"></i>
+                    <span>Registered: {{ reg.registration_date|date:"M d, Y" }}</span>
+                </div>
+                {% if reg.team_name %}
+                <div class="info-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Team: {{ reg.team_name }}</span>
+                </div>
+                {% endif %}
+                <div class="info-item">
+                    <i class="fa-solid fa-calendar-times"></i>
+                    <span>Deadline: {{ reg.sport.registration_deadline|date:"M d, Y" }}</span>
+                </div>
+            </div>
+
+            <div class="status-badge">
+                <i class="fa-solid fa-check-circle"></i> Registered
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="no-data">
+            <i class="fa-solid fa-clipboard"></i>
+            <h2>No Registrations Yet</h2>
+            <p>You haven't registered for any sports events.</p>
+            <a href="{% url 'student_sports_week_list' %}" class="browse-btn">
+                <i class="fa-solid fa-trophy"></i>
+                Browse Sports Weeks
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
+{% endblock %}
