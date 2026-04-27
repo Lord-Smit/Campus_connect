@@ -339,6 +339,10 @@ class Sport(models.Model):
     class Meta:
         ordering = ['sport_name']
 
+    @property
+    def can_register(self):
+        return timezone.now() <= self.registration_deadline and self.current_participants < self.max_participants
+
     def __str__(self):
         return f"{self.sport_name} ({self.sports_week.event_name})"
 

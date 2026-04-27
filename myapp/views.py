@@ -1193,33 +1193,62 @@ def student_register_sport(request, sport_id):
         messages.error(request, "Sport not found.")
         return redirect('student_sports_week_list')
 
-    if timezone.now() > sport.registration_deadline:
-        messages.error(request, "Registration deadline has passed for this sport.")
-        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
-
-    if SportRegistration.objects.filter(student=student, sport=sport).exists():
-        messages.warning(request, "You are already registered for this sport.")
-        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
-
-    if sport.registrations.count() >= sport.max_participants:
-        messages.error(request, "This sport has reached maximum participant capacity.")
-        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
+    # Check registration status
+    is_registered = SportRegistration.objects.filter(student=student, sport=sport).exists()
 
     if request.method == 'POST':
+        # Validation
+        if timezone.now() > sport.registration_deadline:
+            messages.error(request, "Registration deadline has passed for this sport.")
+            return redirect('student_register_sport', sport_id=sport.id)
+
+        if is_registered:
+            messages.warning(request, "You are already registered for this sport.")
+            return redirect('student_register_sport', sport_id=sport.id)
+
+        if sport.current_participants >= sport.max_participants:
+            messages.error(request, "This sport has reached maximum participant capacity.")
+            return redirect('student_register_sport', sport_id=sport.id)
+
         team_name = request.POST.get('team_name', '').strip()
         additional_notes = request.POST.get('additional_notes', '').strip()
+        
+        # Validation for team sport
+        if sport.sport_type == 'team' and not team_name:
+            messages.error(request, "Team name is required for team sports.")
+            return redirect('student_register_sport', sport_id=sport.id)
+
+        # Create Sport Registration
         SportRegistration.objects.create(
             student=student,
             sport=sport,
             team_name=team_name or None,
             additional_notes=additional_notes or None,
         )
+        
+        # If team sport, create Team model
+        if sport.sport_type == 'team':
+            team = Team.objects.create(
+                sport=sport,
+                team_name=team_name,
+                captain=student
+            )
+            # Add captain as the first member
+            TeamMember.objects.create(team=team, student=student)
+
+        # Update participant count
         sport.current_participants += 1
         sport.save()
+        
         messages.success(request, f"Successfully registered for {sport.sport_name}!")
-        return redirect('student_sports_week_detail', week_id=sport.sports_week.id)
+        return redirect('student_register_sport', sport_id=sport.id)
 
-    return render(request, 'students/sport_detail.html', {'sport': sport})
+    context = {
+        'sport': sport,
+        'is_registered': is_registered,
+        'student': student
+    }
+    return render(request, 'students/my_sport_registration.html', context)
 
 
 @login_required

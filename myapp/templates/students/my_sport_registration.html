@@ -1,0 +1,604 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - {{ sport.sport_name }} - Campus Connect{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #14b8a6;
+            --primary-dark: #0d9488;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --error: #ef4444;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .reg-container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Breadcrumb / Back Navigation */
+        .back-nav {
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 8px 16px;
+            background: #fff;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            transform: translateX(-5px);
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+        }
+
+        /* Registry Card */
+        .registry-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .card-accent {
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        /* Card Header Section */
+        .card-header-section {
+            padding: 40px;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, #ffffff, #fcfcfc);
+        }
+
+        .sport-info-main h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--gray-800);
+            margin: 0 0 12px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .badges-wrapper {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge-reg {
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-team { background: #fef3c7; color: #92400e; }
+        .badge-individual { background: #dbeafe; color: #1e40af; }
+        .badge-deadline { background: #fee2e2; color: #991b1b; }
+
+        /* Icon Container */
+        .sport-visual {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--primary);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Stats Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 24px 40px;
+            background: var(--gray-50);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: white;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--gray-800);
+        }
+
+        /* Registration Form Section */
+        .form-section {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 10px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-300);
+            font-size: 18px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: var(--gray-50);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--gray-800);
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.1);
+        }
+
+        .form-textarea {
+            padding-left: 16px;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Team Selection / Members */
+        .team-notice {
+            padding: 20px;
+            background: #f0fdfa;
+            border: 1px dashed var(--primary);
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .team-notice i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .team-notice p {
+            margin: 0;
+            font-size: 14px;
+            color: #0f766e;
+            line-height: 1.5;
+        }
+
+        /* Action Buttons */
+        .button-group {
+            margin-top: 40px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-reg {
+            flex: 1;
+            padding: 16px 32px;
+            border-radius: var(--radius-md);
+            font-size: 17px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary-reg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(20, 184, 166, 0.3);
+        }
+
+        .btn-primary-reg:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.4);
+        }
+
+        .btn-primary-reg:active {
+            transform: translateY(-1px);
+        }
+
+        /* Success / Already Registered State */
+        .registered-state {
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .status-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 24px;
+            font-size: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .icon-success {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .registered-state h2 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--gray-800);
+            margin-bottom: 12px;
+        }
+
+        .registered-state p {
+            color: var(--gray-600);
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .btn-outline-reg {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline-reg:hover {
+            background: #f0fdfa;
+        }
+
+        /* Message Styles */
+        .msg-badge {
+            width: 100%;
+            justify-content: flex-start;
+            padding: 12px 18px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .msg-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+
+        .msg-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fb7185;
+        }
+
+        .msg-info {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+        }
+
+        /* Rules Section */
+        .rules-preview {
+            margin-top: 30px;
+            padding: 24px;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary);
+        }
+
+        .rules-preview h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rules-content {
+            font-size: 14px;
+            color: var(--gray-600);
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+
+            .card-header-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 24px;
+                padding: 30px 20px;
+            }
+
+            .sport-info-main h1 {
+                font-size: 28px;
+            }
+
+            .badges-wrapper {
+                justify-content: center;
+            }
+
+            .form-section {
+                padding: 30px 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reg-container">
+        <!-- Back Navigation -->
+        <div class="back-nav">
+            <a href="{% url 'student_sports_week_detail' sport.sports_week.id %}" class="back-link">
+                <i class="fa-solid fa-chevron-left"></i>
+                Back to {{ sport.sports_week.event_name }}
+            </a>
+        </div>
+
+        <div class="registry-card">
+            <div class="card-accent"></div>
+
+            <!-- Messages Handler -->
+            {% if messages %}
+            <div style="padding: 20px 40px 0 40px;">
+                {% for message in messages %}
+                <div class="msg-badge msg-{{ message.tags }}">
+                    <i class="fa-solid fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' %}circle-exclamation{% else %}circle-info{% endif %}"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if is_registered %}
+            <!-- Success / Already Registered State -->
+            <div class="registered-state">
+                <div class="status-icon icon-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h2>You're All Set!</h2>
+                <p>You have successfully registered for <strong>{{ sport.sport_name }}</strong>.</p>
+                
+                <div class="button-group" style="max-width: 400px; margin: 0 auto;">
+                    <a href="{% url 'student_my_sport_registrations' %}" class="btn-reg btn-primary-reg">
+                        <i class="fa-solid fa-list-check"></i> My Registrations
+                    </a>
+                </div>
+                {% if sport.sport_type == 'team' %}
+                <div class="mt-4">
+                    <a href="{% url 'my_team' %}" style="color: var(--primary); font-weight: 600; text-decoration: none;">
+                        <i class="fa-solid fa-people-group"></i> Manage Your Team
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            {% elif not sport.can_register %}
+            <!-- Registration Closed State -->
+            <div class="registered-state">
+                <div class="status-icon" style="background: #fee2e2; color: var(--error);">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2>Registration Closed</h2>
+                <p>Sorry, the registration for <strong>{{ sport.sport_name }}</strong> is no longer available.</p>
+                <div class="button-group" style="max-width: 400px; margin: 0 auto;">
+                    <a href="{% url 'student_sports_week_detail' sport.sports_week.id %}" class="btn-reg btn-outline-reg">
+                        Browse Other Sports
+                    </a>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Header -->
+            <div class="card-header-section">
+                <div class="sport-info-main">
+                    <h1>Register for {{ sport.sport_name }}</h1>
+                    <div class="badges-wrapper">
+                        <span class="badge-reg badge-{{ sport.sport_type }}">
+                            <i class="fa-solid {% if sport.sport_type == 'team' %}fa-people-group{% else %}fa-user{% endif %}"></i>
+                            {{ sport.get_sport_type_display }}
+                        </span>
+                        <span class="badge-reg badge-deadline">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            Ends {{ sport.registration_deadline|date:"M d, H:i" }}
+                        </span>
+                    </div>
+                </div>
+                <div class="sport-visual">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-label">Availability</div>
+                    <div class="stat-value">{{ sport.current_participants }} / {{ sport.max_participants }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Event Date</div>
+                    <div class="stat-value">{{ sport.sports_week.start_date|date:"M d, Y" }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Rules</div>
+                    <div class="stat-value">{% if sport.rules %}Provided{% else %}N/A{% endif %}</div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <div class="form-section">
+                <form method="post" action="{% url 'student_register_sport' sport.id %}">
+                    {% csrf_token %}
+
+                    {% if sport.sport_type == 'team' %}
+                    <div class="team-notice">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div>
+                            <p><strong>This is a Team Event.</strong> As the person registering, you will be designated as the Team Captain. You'll be able to add your team members after this initial registration.</p>
+                        </div>
+                    </div>
+
+                    <div class="section-title">
+                        <i class="fa-solid fa-flag"></i>
+                        Team Information
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="team_name">Team Name *</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <input type="text" id="team_name" name="team_name" class="form-control" 
+                                placeholder="Enter a cool team name" required>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="section-title">
+                        <i class="fa-solid fa-file-signature"></i>
+                        Registration Details
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="additional_notes">Additional Notes / Requirements (Optional)</label>
+                        <textarea id="additional_notes" name="additional_notes" class="form-control form-textarea" 
+                            placeholder="Any special requests or information the organizers should know..."></textarea>
+                    </div>
+
+                    <!-- Rules Preview -->
+                    {% if sport.rules %}
+                    <div class="rules-preview">
+                        <h4><i class="fa-solid fa-circle-exclamation"></i> Quick Reminder: Rules</h4>
+                        <div class="rules-content">{{ sport.rules|linebreaks }}</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-reg btn-primary-reg">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Confirm Registration
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        
+        <p style="text-align: center; color: var(--gray-600); font-size: 13px; margin-top: 30px;">
+            By clicking confirm, you agree to abide by the rules and regulations of the event.
+        </p>
+    </div>
+</body>
+
+</html>
+{% endblock %}
