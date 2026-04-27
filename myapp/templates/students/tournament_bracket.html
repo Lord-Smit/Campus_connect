@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Tournament Bracket - {{ sport.sport_name }} - Campus Connect{% endblock %}
+
+{% block content %}
+<style>
+    .bracket-container {
+        display: flex;
+        padding: 40px;
+        overflow-x: auto;
+        background: #f8fafc;
+        min-height: 600px;
+        gap: 60px;
+    }
+
+    .round {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        min-width: 200px;
+    }
+
+    .match {
+        position: relative;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        padding: 15px;
+        margin: 20px 0;
+        width: 220px;
+        border-left: 4px solid #1e3c72;
+    }
+
+    .team {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .team.winner {
+        color: #1e3c72;
+        font-weight: 800;
+    }
+
+    .team.winner::after {
+        content: '🏆';
+        margin-left: 5px;
+    }
+
+    .vs-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 5px 0;
+    }
+
+    .round-title {
+        text-align: center;
+        font-weight: 800;
+        color: #1e3c72;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 14px;
+    }
+
+    /* Connectors */
+    .match::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        top: 50%;
+        width: 60px;
+        height: 2px;
+        background: #cbd5e1;
+    }
+
+    .round:last-child .match::after {
+        display: none;
+    }
+
+    .bracket-header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 40px;
+        text-align: center;
+    }
+</style>
+
+<div class="bracket-header">
+    <h1 style="font-size: 36px; font-weight: 800; margin-bottom: 10px;">{{ sport.sport_name }}</h1>
+    <p style="font-size: 18px; opacity: 0.9;">Tournament Bracket</p>
+    {% if sport.tournament_winner %}
+        <div style="margin-top: 20px; background: rgba(255,255,255,0.2); display: inline-block; padding: 10px 25px; border-radius: 30px; font-weight: 700;">
+            Tournament Winner: {{ sport.tournament_winner.team_name }} 🏆
+        </div>
+    {% endif %}
+</div>
+
+<div class="bracket-container">
+    {% for round_num, match_list in rounds %}
+    <div class="round">
+        <div class="round-title">
+            {% if forloop.last %}
+                Final
+            {% elif forloop.revcounter == 2 %}
+                Semi-Finals
+            {% elif forloop.revcounter == 3 %}
+                Quarter-Finals
+            {% else %}
+                Round {{ round_num }}
+            {% endif %}
+        </div>
+        
+        {% for match in match_list %}
+        <div class="match">
+            <div class="team {% if match.winner == match.team1 and match.team1 %}winner{% endif %}">
+                <span>{{ match.team1.team_name|default:"TBD" }}</span>
+            </div>
+            <div class="vs-divider"></div>
+            <div class="team {% if match.winner == match.team2 and match.team2 %}winner{% endif %}">
+                <span>{{ match.team2.team_name|default:"TBD" }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if not rounds %}
+<div style="text-align: center; padding: 100px; color: #94a3b8;">
+    <i class="fa-solid fa-diagram-project" style="font-size: 80px; margin-bottom: 20px;"></i>
+    <h2>Bracket not yet available.</h2>
+    <p>The tournament has not started yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

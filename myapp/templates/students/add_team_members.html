@@ -1,111 +1,59 @@
-{% extends 'base2.html' %}
-{% load static %}
+{% extends 'base.html' %}
 
 {% block title %}Add Team Members - {{ team.team_name }}{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-10">
-            <div class="card shadow">
-                <div class="card-header bg-success text-white">
-                    <h4 class="mb-0">
-                        <i class="fas fa-user-plus"></i> Add Team Members
-                    </h4>
-                </div>
-                <div class="card-body">
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-                        {% endfor %}
-                    {% endif %}
-                    
-                    <div class="row mb-4">
-                        <div class="col-md-4">
-                            <div class="card bg-light">
-                                <div class="card-body text-center">
-                                    <h5 class="card-title">{{ team.team_name }}</h5>
-                                    <p class="card-text">
-                                        <strong>Sport:</strong> {{ team.sport.sport_name }}<br>
-                                        <strong>Total Members:</strong> {{ team.total_members }}<br>
-                                        <span class="badge bg-{% if team.is_full %}success{% else %}warning{% endif %}">
-                                            {{ team.get_member_count }}/{{ team.total_members }} Added
-                                        </span>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-8">
-                            <div class="alert alert-info">
-                                <h5><i class="fas fa-info-circle"></i> Instructions</h5>
-                                <ul class="mb-0">
-                                    <li>Add {{ members_needed }} more team member(s)</li>
-                                    <li>All members must be from <strong>{{ team.student_class }}</strong></li>
-                                    <li>Fill in the details below for each member</li>
-                                    <li>Fields marked with * are required</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <form method="POST">
-                        {% csrf_token %}
-                        
-                        <h5 class="mt-4 mb-3 text-primary">
-                            <i class="fas fa-users"></i> Team Members
-                        </h5>
-                        
-                        {% for form in member_forms %}
-                            <div class="card mb-3">
-                                <div class="card-header bg-light">
-                                    <strong>Member #{{ forloop.counter }}</strong>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-4 mb-3">
-                                            <label class="form-label">Student Name {% if forloop.counter == 1 %}*{% endif %}</label>
-                                            {{ form.student_name }}
-                                            {% if form.student_name.errors %}
-                                                <div class="text-danger small">{{ form.student_name.errors }}</div>
-                                            {% endif %}
-                                        </div>
-                                        <div class="col-md-4 mb-3">
-                                            <label class="form-label">Roll Number {% if forloop.counter == 1 %}*{% endif %}</label>
-                                            {{ form.roll_no }}
-                                            {% if form.roll_no.errors %}
-                                                <div class="text-danger small">{{ form.roll_no.errors }}</div>
-                                            {% endif %}
-                                        </div>
-                                        <div class="col-md-4 mb-3">
-                                            <label class="form-label">Class/Year *</label>
-                                            {{ form.student_class }}
-                                            {% if form.student_class.errors %}
-                                                <div class="text-danger small">{{ form.student_class.errors }}</div>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6 mb-0">
-                                            <label class="form-label">Phone (Optional)</label>
-                                            {{ form.phone }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endfor %}
-                        
-                        <div class="mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">
-                                <i class="fas fa-save"></i> Save Team Members
-                            </button>
-                            <a href="{% url 'my_team' %}" class="btn btn-secondary btn-lg ms-2">
-                                <i class="fas fa-skip"></i> Skip / Add Later
-                            </a>
-                        </div>
-                    </form>
-                </div>
+<div class="page-container" style="max-width: 800px; margin: 0 auto; padding: 40px 20px;">
+    <div class="header" style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 32px; font-weight: 800; color: #1e293b; margin-bottom: 10px;">
+            <i class="fas fa-user-plus" style="color: #14b8a6;"></i> Add Team Members
+        </h1>
+        <p style="color: #64748b;">Add students to <strong>{{ team.team_name }}</strong> for <strong>{{ team.sport.sport_name }}</strong></p>
+    </div>
+
+    <div class="card" style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+        <div style="margin-bottom: 30px; padding: 20px; background: #f0fdfa; border-radius: 12px; border: 1px solid #ccfbf1;">
+            <h3 style="color: #0f766e; font-size: 18px; margin-bottom: 10px;">Team Status</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #134e4a; font-weight: 600;">Current Members:</span>
+                <span style="background: #14b8a6; color: white; padding: 4px 12px; border-radius: 20px; font-weight: 700;">
+                    {{ team.get_member_count }}/{{ team.total_members }}
+                </span>
             </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="margin-bottom: 25px;">
+                <label for="enrollment_no" style="display: block; font-weight: 700; color: #475569; margin-bottom: 10px;">Enrollment Number</label>
+                <div style="position: relative;">
+                    <i class="fas fa-id-card" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                    <input type="text" name="enrollment_no" id="enrollment_no" required placeholder="e.g. ENR2023001" 
+                        style="width: 100%; padding: 14px 14px 14px 45px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; outline: none; transition: border-color 0.3s ease;">
+                </div>
+                <p style="font-size: 13px; color: #94a3b8; margin-top: 8px;">Enter the student's enrollment number to add them to the team.</p>
+            </div>
+
+            <button type="submit" class="btn-submit" style="width: 100%; padding: 16px; background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <i class="fas fa-plus-circle"></i> Add Member to Team
+            </button>
+        </form>
+
+        <div style="margin-top: 30px; border-top: 1px solid #f1f5f9; padding-top: 20px;">
+            <a href="{% url 'my_team' %}" style="color: #64748b; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-arrow-left"></i> Back to My Teams
+            </a>
         </div>
     </div>
 </div>
+
+<style>
+    input:focus {
+        border-color: #14b8a6 !important;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(20, 184, 166, 0.3);
+    }
+</style>
 {% endblock %}

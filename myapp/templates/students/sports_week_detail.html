@@ -410,7 +410,7 @@
 <div class="sports-grid">
     {% if sports %}
     {% for sport in sports %}
-    {% widthratio sport.current_participants sport.max_participants 100 as fill_pct %}
+    {% widthratio sport.get_registration_count sport.max_participants 100 as fill_pct %}
     <div class="sport-card">
         <div class="card-accent"></div>
         <div class="card-body">
@@ -429,7 +429,7 @@
                 </div>
                 {% if sport.id in registered_sport_ids %}
                 <span class="status-pill pill-registered"><i class="fa-solid fa-check"></i> Registered</span>
-                {% elif sport.registration_deadline < today or sport.current_participants|add:0 >= sport.max_participants %}
+                {% elif sport.registration_deadline < today or sport.get_registration_count|add:0 >= sport.max_participants %}
                     <span class="status-pill pill-closed"><i class="fa-solid fa-lock"></i> Closed</span>
                     {% else %}
                     <span class="status-pill pill-open"><i class="fa-solid fa-circle-check"></i> Open</span>
@@ -440,7 +440,7 @@
             <div class="capacity-section">
                 <div class="capacity-header">
                     <span class="capacity-label">Registrations</span>
-                    <span class="capacity-count">{{ sport.current_participants }} / {{ sport.max_participants }}</span>
+                    <span class="capacity-count">{{ sport.get_registration_count }} / {{ sport.max_participants }}</span>
                 </div>
                 <div class="capacity-track">
                     <div class="capacity-fill {% if fill_pct >= 90 %}fill-high{% elif fill_pct >= 60 %}fill-medium{% else %}fill-low{% endif %}"
@@ -471,7 +471,7 @@
                     <i class="fa-solid fa-users"></i> View My Team
                 </a>
                 {% endif %}
-                {% elif sport.registration_deadline < today or sport.current_participants|add:0 >= sport.max_participants %}
+                {% elif sport.registration_deadline < today or sport.get_registration_count|add:0 >= sport.max_participants %}
                     <button class="btn btn-disabled" disabled>
                         <i class="fa-solid fa-ban"></i> Registration Closed
                     </button>

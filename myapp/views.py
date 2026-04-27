@@ -6,9 +6,9 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
-from .forms import StudentSignupForm, FacultySignupForm, FacultyEditForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm, ReportForm, StudyMaterialForm, SportsWeekForm, SportForm
-from .models import Student, Faculty, AdminProfile, Event, Club, ClubRequest, Internship, InternshipRegistration, StudentEventRegistration, StudyMaterial, Report, SportsWeek, Sport, SportRegistration, Team, TeamMember
-from django.utils import timezone 
+from .forms import StudentSignupForm, FacultySignupForm, FacultyEditForm, EventForm, ClubForm, ClubRequestForm, InternshipForm, InternshipRegistrationForm, StudentProfileForm, FacultyProfileForm, ReportForm, StudyMaterialForm, SportsWeekForm, SportForm, MatchResultForm
+from .models import Student, Faculty, AdminProfile, Event, Club, ClubRequest, Internship, InternshipRegistration, StudentEventRegistration, StudyMaterial, Report, SportsWeek, Sport, SportRegistration, Team, TeamMember, Match
+from . import tournament_logic
 
 
 
@@ -1276,13 +1276,202 @@ def my_team(request):
         messages.error(request, "Student profile not found.")
         return redirect('student_dash')
 
-    teams_as_member = TeamMember.objects.filter(student=student).select_related('team__sport')
-    teams_as_captain = Team.objects.filter(captain=student).prefetch_related('members__student')
+    teams_as_member = Team.objects.filter(members__student=student).select_related('sport').prefetch_related('members__student')
+    teams_as_captain = Team.objects.filter(captain=student).select_related('sport')
 
     return render(request, 'students/my_teams.html', {
-        'teams_as_member': teams_as_member,
-        'teams_as_captain': teams_as_captain,
+        'member_teams': teams_as_member,
+        'captain_teams': teams_as_captain,
+    })
+
+@login_required
+def add_team_members(request, team_id):
+    """View for captain to add members to their team by roll number."""
+    try:
+        student_captain = Student.objects.get(user=request.user)
+        team = Team.objects.get(id=team_id, captain=student_captain)
+    except (Student.DoesNotExist, Team.DoesNotExist):
+        messages.error(request, "Team not found or you are not the captain.")
+        return redirect('my_team')
+
+    if request.method == 'POST':
+        enrollment_no = request.POST.get('enrollment_no')
+        try:
+            student_to_add = Student.objects.filter(roll_no__iexact=enrollment_no).first()
+            
+            if student_to_add:
+                # Check if team is full
+                if team.is_full:
+                    messages.warning(request, f"Team '{team.team_name}' is already full.")
+                # Check if student is already in the team
+                elif TeamMember.objects.filter(team=team, student=student_to_add).exists():
+                    messages.info(request, f"{student_to_add.name} is already a member of this team.")
+                elif team.captain == student_to_add:
+                    messages.info(request, "You are already the captain of this team.")
+                else:
+                    TeamMember.objects.create(team=team, student=student_to_add)
+                    messages.success(request, f"Successfully added student {student_to_add.name}!")
+            else:
+                # Fallback: Add to player_list if not a registered student (to avoid strict verification issues)
+                if team.player_list:
+                    team.player_list += f", {enrollment_no}"
+                else:
+                    team.player_list = enrollment_no
+                
+                team.save()
+                messages.success(request, f"Enrollment number {enrollment_no} added to team list (Profile not found).")
+                
+        except Exception as e:
+            messages.error(request, f"Error adding member: {str(e)}")
+        
+        # Redirect to the sport-week page (as requested)
+        if team.sport and team.sport.sports_week:
+            return redirect('student_sports_week_detail', week_id=team.sport.sports_week.id)
+        return redirect('my_team')
+
+    return render(request, 'students/add_team_members.html', {'team': team})
+
+@login_required
+def team_details(request, team_id):
+    """View to show detailed information about a team."""
+    try:
+        student = Student.objects.get(user=request.user)
+        # Check if student is captain or member
+        team = Team.objects.get(id=team_id)
+        is_captain = (team.captain == student)
+        is_member = TeamMember.objects.filter(team=team, student=student).exists()
+        
+        if not (is_captain or is_member):
+            messages.error(request, "Access denied. You are not a member of this team.")
+            return redirect('my_team')
+            
+    except (Student.DoesNotExist, Team.DoesNotExist):
+        messages.error(request, "Team not found.")
+        return redirect('my_team')
+
+    members = team.members.exclude(student=team.captain).select_related('student')
+    print(f"DEBUG: Team {team.team_name} count: {team.participant_count}")
+    return render(request, 'students/team_details.html', {
+        'team': team,
+        'members': members,
+        'is_captain': is_captain
     })
 
 
-  
+@login_required
+def f_manage_teams(request, sport_id):
+    """Faculty view to approve/reject team registrations for a sport."""
+    try:
+        faculty = Faculty.objects.get(user=request.user)
+        sport = Sport.objects.get(id=sport_id, sports_week__created_by=faculty)
+    except (Faculty.DoesNotExist, Sport.DoesNotExist):
+        messages.error(request, "Access denied or sport not found.")
+        return redirect('faculty_dash')
+
+    teams = Team.objects.filter(sport=sport).prefetch_related('members__student')
+    return render(request, 'faculty/f_manage_teams.html', {'sport': sport, 'teams': teams})
+
+@login_required
+def f_approve_team(request, team_id):
+    """Faculty view to approve a team."""
+    try:
+        team = Team.objects.get(id=team_id, sport__sports_week__created_by__user=request.user)
+        team.status = 'approved'
+        team.save()
+        messages.success(request, f"Team '{team.team_name}' approved!")
+    except Team.DoesNotExist:
+        messages.error(request, "Team not found.")
+    
+    return redirect('f_manage_teams', sport_id=team.sport.id)
+
+@login_required
+def f_reject_team(request, team_id):
+    """Faculty view to reject a team."""
+    try:
+        team = Team.objects.get(id=team_id, sport__sports_week__created_by__user=request.user)
+        team.status = 'rejected'
+        team.save()
+        messages.success(request, f"Team '{team.team_name}' rejected.")
+    except Team.DoesNotExist:
+        messages.error(request, "Team not found.")
+    
+    return redirect('f_manage_teams', sport_id=team.sport.id)
+
+@login_required
+def f_start_tournament(request, sport_id):
+    """Faculty view to generate the tournament bracket."""
+    try:
+        sport = Sport.objects.get(id=sport_id, sports_week__created_by__user=request.user)
+        if sport.is_tournament_started:
+            messages.warning(request, "Tournament has already started!")
+        else:
+            success, message = tournament_logic.generate_bracket(sport)
+            if success:
+                messages.success(request, message)
+            else:
+                messages.error(request, message)
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+    
+    return redirect('faculty_manage_sports', week_id=sport.sports_week.id)
+
+@login_required
+def f_tournament_matches(request, sport_id):
+    """Faculty view to list matches for a sport and update results."""
+    try:
+        sport = Sport.objects.get(id=sport_id, sports_week__created_by__user=request.user)
+        matches = Match.objects.filter(sport=sport).order_by('round_number', 'match_number')
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+        return redirect('faculty_dash')
+
+    return render(request, 'faculty/f_tournament_matches.html', {'sport': sport, 'matches': matches})
+
+@login_required
+def f_update_match_result(request, match_id):
+    """Faculty view to update the winner of a match."""
+    try:
+        match = Match.objects.get(id=match_id, sport__sports_week__created_by__user=request.user)
+    except Match.DoesNotExist:
+        messages.error(request, "Match not found.")
+        return redirect('faculty_dash')
+
+    if request.method == 'POST':
+        form = MatchResultForm(request.POST, match=match)
+        if form.is_valid():
+            winner = form.cleaned_data['winner']
+            success, message = tournament_logic.update_match_winner(match, winner)
+            if success:
+                messages.success(request, message)
+            else:
+                messages.error(request, message)
+            return redirect('f_tournament_matches', sport_id=match.sport.id)
+    else:
+        form = MatchResultForm(match=match)
+
+    return render(request, 'faculty/f_update_match_result.html', {'match': match, 'form': form})
+
+@login_required
+def view_tournament_bracket(request, sport_id):
+    """Public view to see the tournament bracket."""
+    try:
+        sport = Sport.objects.get(id=sport_id)
+        matches = Match.objects.filter(sport=sport).order_by('round_number', 'match_number')
+        
+        # Organize matches by round for easier rendering
+        rounds = {}
+        for m in matches:
+            if m.round_number not in rounds:
+                rounds[m.round_number] = []
+            rounds[m.round_number].append(m)
+        
+        sorted_rounds = sorted(rounds.items())
+        
+    except Sport.DoesNotExist:
+        messages.error(request, "Sport not found.")
+        return redirect('student_sports_week_list')
+
+    return render(request, 'students/tournament_bracket.html', {
+        'sport': sport,
+        'rounds': sorted_rounds
+    })

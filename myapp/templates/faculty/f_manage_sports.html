@@ -425,7 +425,7 @@
             </thead>
             <tbody>
                 {% for sport in sports %}
-                {% widthratio sport.current_participants sport.max_participants 100 as percentage %}
+                {% widthratio sport.get_registration_count sport.max_participants 100 as percentage %}
 
                 <tr class="sport-row">
                     <td>
@@ -445,7 +445,7 @@
                             </div>
                             <div
                                 class="capacity-text {% if percentage >= 90 %}high{% elif percentage >= 60 %}medium{% else %}low{% endif %}">
-                                {{ sport.current_participants }} / {{ sport.max_participants }}
+                                {{ sport.get_registration_count }} / {{ sport.max_participants }}
                             </div>
                         </div>
                     </td>
@@ -462,6 +462,11 @@
                                 title="View Registrations">
                                 <i class="fa-solid fa-users"></i> ({{ sport.registration_count }})
                             </a>
+                            {% if sport.sport_type == 'team' %}
+                            <a href="{% url 'f_manage_teams' sport.id %}" class="btn-sm btn-primary" style="background: #6366f1;" title="Manage Teams">
+                                <i class="fa-solid fa-people-group"></i>
+                            </a>
+                            {% endif %}
                             <a href="{% url 'faculty_edit_sport' sport.id %}" class="btn-sm btn-success" title="Edit">
                                 <i class="fa-solid fa-edit"></i>
                             </a>

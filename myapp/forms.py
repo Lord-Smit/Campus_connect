@@ -343,10 +343,11 @@ class SportsWeekForm(forms.ModelForm):
 class SportForm(forms.ModelForm):
     class Meta:
         model = Sport
-        fields = ['sport_name', 'sport_type', 'rules', 'max_participants', 'registration_deadline']
+        fields = ['sport_name', 'sport_type', 'tournament_type', 'rules', 'max_participants', 'registration_deadline']
         widgets = {
             'sport_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Cricket, Football'}),
             'sport_type': forms.Select(attrs={'class': 'form-control'}),
+            'tournament_type': forms.Select(attrs={'class': 'form-control'}),
             'rules': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Enter rules and regulations...'}),
             'max_participants': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'e.g., 20'}),
             'registration_deadline': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
@@ -358,3 +359,17 @@ class SportForm(forms.ModelForm):
             'max_participants': 'Max Participants',
             'registration_deadline': 'Registration Deadline',
         }
+
+
+class MatchResultForm(forms.Form):
+    winner = forms.ModelChoiceField(queryset=None, widget=forms.Select(attrs={'class': 'form-control'}))
+    is_completed = forms.BooleanField(required=False, initial=True, widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}))
+
+    def __init__(self, *args, **kwargs):
+        match = kwargs.pop('match', None)
+        super().__init__(*args, **kwargs)
+        if match:
+            from .models import Team
+            teams = Team.objects.filter(id__in=[match.team1_id, match.team2_id])
+            self.fields['winner'].queryset = teams
+            self.fields['winner'].empty_label = "Select Winner"

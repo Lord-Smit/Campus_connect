@@ -95,4 +95,15 @@ urlpatterns = [
     path('sports-week/register/<int:sport_id>/', views.student_register_sport, name='student_register_sport'),
     path('my-sport-registrations/', views.student_my_sport_registrations, name='student_my_sport_registrations'),
     path('my-team/', views.my_team, name='my_team'),
+    path('add-team-members/<int:team_id>/', views.add_team_members, name='add_team_members'),
+    path('team-details/<int:team_id>/', views.team_details, name='team_details'),
+
+    # Tournament URLs
+    path('faculty-manage-teams/<int:sport_id>/', views.f_manage_teams, name='f_manage_teams'),
+    path('faculty-approve-team/<int:team_id>/', views.f_approve_team, name='f_approve_team'),
+    path('faculty-reject-team/<int:team_id>/', views.f_reject_team, name='f_reject_team'),
+    path('faculty-start-tournament/<int:sport_id>/', views.f_start_tournament, name='f_start_tournament'),
+    path('faculty-tournament-matches/<int:sport_id>/', views.f_tournament_matches, name='f_tournament_matches'),
+    path('faculty-update-match-result/<int:match_id>/', views.f_update_match_result, name='f_update_match_result'),
+    path('tournament-bracket/<int:sport_id>/', views.view_tournament_bracket, name='view_tournament_bracket'),
 ]

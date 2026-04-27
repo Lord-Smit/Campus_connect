@@ -334,6 +334,18 @@ class Sport(models.Model):
     max_participants = models.IntegerField(help_text='Maximum number of participants allowed')
     current_participants = models.IntegerField(default=0)
     registration_deadline = models.DateTimeField()
+
+    @property
+    def get_registration_count(self):
+        if self.sport_type == 'team':
+            return self.teams.count()
+        return self.registrations.count()
+    
+    # Tournament fields
+    tournament_type = models.CharField(max_length=50, default='single_elimination', choices=[('single_elimination', 'Single Elimination')])
+    is_tournament_started = models.BooleanField(default=False)
+    tournament_winner = models.ForeignKey('Team', on_delete=models.SET_NULL, null=True, blank=True, related_name='tournament_wins')
+    
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -369,6 +381,9 @@ class Team(models.Model):
     sport = models.ForeignKey(Sport, on_delete=models.CASCADE, related_name='teams', null=True, blank=True)
     team_name = models.CharField(max_length=100)
     captain = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='captained_teams', null=True, blank=True)
+    status = models.CharField(max_length=20, default='pending', choices=[('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected')])
+    player_list = models.TextField(blank=True, null=True, help_text="Enter player names separated by commas")
+    contact_details = models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -376,6 +391,33 @@ class Team(models.Model):
 
     def __str__(self):
         return self.team_name
+
+    @property
+    def total_members(self):
+        # We'll use a default or a sport-specific value if available.
+        # For now, let's assume sport.max_participants is the team size limit.
+        return self.sport.max_participants if self.sport else 11
+
+    @property
+    def participant_count(self):
+        # Use a set of student IDs to ensure we only count unique registered students
+        student_ids = set(self.members.values_list('student_id', flat=True))
+        if self.captain_id:
+            student_ids.add(self.captain_id)
+            
+        count = len(student_ids)
+        
+        # Add custom players from the player_list
+        if self.player_list:
+            custom_players = [p.strip() for p in self.player_list.split(',') if p.strip()]
+            count += len(custom_players)
+            
+        print(f"DEBUG MODEL: Team {self.team_name} count calculated: {count}")
+        return count
+
+    @property
+    def is_full(self):
+        return self.get_member_count >= self.total_members
 
 
 class TeamMember(models.Model):
@@ -387,3 +429,30 @@ class TeamMember(models.Model):
 
     def __str__(self):
         return f"{self.student.name} in {self.team.team_name}"
+
+
+# ----------------------------
+# Match Model
+# ----------------------------
+class Match(models.Model):
+    sport = models.ForeignKey(Sport, on_delete=models.CASCADE, related_name='matches')
+    team1 = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='matches_as_team1', null=True, blank=True)
+    team2 = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='matches_as_team2', null=True, blank=True)
+    winner = models.ForeignKey(Team, on_delete=models.SET_NULL, related_name='matches_won', null=True, blank=True)
+    
+    round_number = models.IntegerField()
+    match_number = models.IntegerField()  # Position in the round
+    next_match = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='previous_matches')
+    
+    match_time = models.DateTimeField(null=True, blank=True)
+    venue = models.CharField(max_length=255, null=True, blank=True)
+    is_completed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['round_number', 'match_number']
+        unique_together = ('sport', 'round_number', 'match_number')
+
+    def __str__(self):
+        t1 = self.team1.team_name if self.team1 else "TBD"
+        t2 = self.team2.team_name if self.team2 else "TBD"
+        return f"Round {self.round_number} - Match {self.match_number}: {t1} vs {t2}"

@@ -1,0 +1,97 @@
+{% extends 'base2.html' %}
+
+{% block title %}Manage Teams - {{ sport.sport_name }} - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="breadcrumb" style="margin-bottom: 20px; font-size: 15px; color: #6b7280; display: flex; align-items: center; gap: 8px;">
+        <a href="{% url 'faculty_manage_sports' sport.sports_week.id %}" style="color: #1e3c72; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Sports
+        </a>
+    </div>
+
+    <div class="header-card" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 32px; border-radius: 16px; margin-bottom: 32px; box-shadow: 0 4px 16px rgba(30, 60, 114, 0.3);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div class="info">
+                <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-people-group"></i>
+                    Manage Teams: {{ sport.sport_name }}
+                </h1>
+                <p style="opacity: 0.9;">Approve or reject team registrations for the tournament.</p>
+            </div>
+            <div class="actions">
+                {% if not sport.is_tournament_started %}
+                <form action="{% url 'f_start_tournament' sport.id %}" method="post" onsubmit="return confirm('Starting the tournament will generate the bracket and no more teams can be approved. Proceed?');">
+                    {% csrf_token %}
+                    <button type="submit" style="padding: 14px 24px; background: #10b981; color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
+                        <i class="fa-solid fa-play"></i> Start Tournament
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'f_tournament_matches' sport.id %}" style="padding: 14px 24px; background: #3b82f6; color: white; text-decoration: none; border-radius: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-diagram-project"></i> View Matches
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if teams %}
+    <div style="background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background-color: #f9fafb;">
+                <tr>
+                    <th style="padding: 20px; text-align: left; font-weight: 700; color: #374151; text-transform: uppercase; font-size: 12px;">Team Name</th>
+                    <th style="padding: 20px; text-align: left; font-weight: 700; color: #374151; text-transform: uppercase; font-size: 12px;">Captain</th>
+                    <th style="padding: 20px; text-align: left; font-weight: 700; color: #374151; text-transform: uppercase; font-size: 12px;">Members</th>
+                    <th style="padding: 20px; text-align: center; font-weight: 700; color: #374151; text-transform: uppercase; font-size: 12px;">Status</th>
+                    <th style="padding: 20px; text-align: center; font-weight: 700; color: #374151; text-transform: uppercase; font-size: 12px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 20px; font-weight: 700; color: #1f2937;">{{ team.team_name }}</td>
+                    <td style="padding: 20px; color: #4b5563;">{{ team.captain.name }}</td>
+                    <td style="padding: 20px; color: #6b7280; font-size: 13px;">
+                        {% for member in team.members.all %}
+                            {{ member.student.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            No members added
+                        {% endfor %}
+                    </td>
+                    <td style="padding: 20px; text-align: center;">
+                        <span style="padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; 
+                            {% if team.status == 'approved' %} background: #d1fae5; color: #059669;
+                            {% elif team.status == 'rejected' %} background: #fee2e2; color: #dc2626;
+                            {% else %} background: #fef3c7; color: #92400e; {% endif %}">
+                            {{ team.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 20px; text-align: center;">
+                        {% if not sport.is_tournament_started %}
+                        <div style="display: flex; gap: 8px; justify-content: center;">
+                            {% if team.status != 'approved' %}
+                            <a href="{% url 'f_approve_team' team.id %}" style="background: #10b981; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;">Approve</a>
+                            {% endif %}
+                            {% if team.status != 'rejected' %}
+                            <a href="{% url 'f_reject_team' team.id %}" style="background: #ef4444; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600;">Reject</a>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <span style="color: #9ca3af; font-size: 12px;">Locked</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
+        <i class="fa-solid fa-users-slash" style="font-size: 64px; color: #d1d5db; margin-bottom: 20px; display: block;"></i>
+        <p style="color: #9ca3af;">No teams registered for this sport yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

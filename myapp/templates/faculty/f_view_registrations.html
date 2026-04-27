@@ -291,14 +291,14 @@
             <div class="stat-card success">
                 <h3>Capacity Used</h3>
                 <div class="stat-value">
-                    {% widthratio sport.current_participants 1 sport.max_participants %}%
+                    {% widthratio sport.get_registration_count 1 sport.max_participants %}%
                 </div>
             </div>
             <div class="stat-card info">
                 <h3>Available Slots</h3>
                 <div class="stat-value">
                     {% widthratio sport.max_participants 1 1 as max %}
-                    {% widthratio sport.current_participants 1 1 as current %}
+                    {% widthratio sport.get_registration_count 1 1 as current %}
                     {{ max|add:current|add:"-"|add:current }}
                 </div>
             </div>

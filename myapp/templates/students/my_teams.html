@@ -410,7 +410,7 @@
                             Team Members
                         </span>
                         <span class="member-count">
-                            {{ team.get_member_count }}/{{ team.total_members }}
+                            {{ team.participant_count }}/{{ team.total_members }}
                         </span>
                     </div>
                     <div class="info-row">
@@ -442,11 +442,9 @@
                     <a href="{% url 'team_details' team.id %}" class="btn btn-primary">
                         <i class="fas fa-eye"></i> View Details
                     </a>
-                    {% if not team.is_full %}
                     <a href="{% url 'add_team_members' team.id %}" class="btn btn-success">
                         <i class="fas fa-user-plus"></i> Add Members
                     </a>
-                    {% endif %}
                 </div>
             </div>
             {% endfor %}
@@ -462,79 +460,6 @@
         </div>
         {% endif %}
 
-        <!-- Teams as Member -->
-        <div class="section-header" style="margin-top: 48px;">
-            <i class="fas fa-user-friends"></i>
-            <h2>Teams as Member</h2>
-        </div>
-
-        {% if member_teams %}
-        <div class="teams-grid">
-            {% for team in member_teams %}
-            <div class="team-card">
-                <span class="team-role-badge role-member">
-                    <i class="fas fa-user"></i> Member
-                </span>
-
-                <div class="team-header">
-                    <h3 class="team-name">{{ team.team_name }}</h3>
-                    <span class="team-sport">
-                        <i class="fas fa-trophy"></i>
-                        {{ team.sport.sport_name }}
-                    </span>
-                </div>
-
-                <div class="team-info">
-                    <div class="info-row">
-                        <span class="info-label">
-                            <i class="fas fa-user-tie"></i>
-                            Captain
-                        </span>
-                        <span class="info-value">{{ team.captain.name }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">
-                            <i class="fas fa-users"></i>
-                            Team Members
-                        </span>
-                        <span class="member-count">
-                            {{ team.get_member_count }}/{{ team.total_members }}
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">
-                            <i class="fas fa-graduation-cap"></i>
-                            Class
-                        </span>
-                        <span class="info-value">{{ team.student_class }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">
-                            <i class="fas fa-calendar"></i>
-                            Event
-                        </span>
-                        <span class="info-value">{{ team.sport.sports_week.event_name }}</span>
-                    </div>
-                </div>
-
-                <div class="team-actions">
-                    <a href="{% url 'team_details' team.id %}" class="btn btn-info">
-                        <i class="fas fa-eye"></i> View Team Details
-                    </a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state">
-            <i class="fas fa-user-friends"></i>
-            <h3>Not a Member of Any Team</h3>
-            <p>You haven't joined any teams yet. Wait for team captains to add you as a member!</p>
-            <a href="{% url 'student_sports_week_list' %}" class="btn btn-info btn-large">
-                <i class="fas fa-search"></i> View Sports Events
-            </a>
-        </div>
-        {% endif %}
     </div>
 </body>
 

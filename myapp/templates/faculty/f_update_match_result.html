@@ -1,0 +1,55 @@
+{% extends 'base2.html' %}
+
+{% block title %}Update Match Result - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="breadcrumb" style="margin-bottom: 20px; font-size: 15px; color: #6b7280; display: flex; align-items: center; gap: 8px;">
+        <a href="{% url 'f_tournament_matches' match.sport.id %}" style="color: #1e3c72; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Matches
+        </a>
+    </div>
+
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; text-align: center;">
+            <h2 style="margin: 0; font-size: 24px;">Enter Match Result</h2>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Round {{ match.round_number }} - Match {{ match.match_number }}</p>
+        </div>
+
+        <div style="padding: 40px;">
+            <div style="display: flex; justify-content: space-around; align-items: center; margin-bottom: 40px; text-align: center;">
+                <div>
+                    <div style="width: 80px; height: 80px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; border: 3px solid #1e3c72; color: #1e3c72; font-size: 32px; font-weight: 800;">
+                        {{ match.team1.team_name|first }}
+                    </div>
+                    <div style="font-weight: 800; color: #1f2937;">{{ match.team1.team_name }}</div>
+                </div>
+                
+                <div style="font-weight: 900; color: #94a3b8; font-size: 24px;">VS</div>
+
+                <div>
+                    <div style="width: 80px; height: 80px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; border: 3px solid #1e3c72; color: #1e3c72; font-size: 32px; font-weight: 800;">
+                        {{ match.team2.team_name|first }}
+                    </div>
+                    <div style="font-weight: 800; color: #1f2937;">{{ match.team2.team_name }}</div>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div style="margin-bottom: 25px;">
+                    <label for="{{ form.winner.id_for_label }}" style="display: block; font-weight: 700; color: #374151; margin-bottom: 8px;">Select Winner</label>
+                    {{ form.winner }}
+                    {% if form.winner.errors %}
+                        <div style="color: #dc2626; font-size: 13px; margin-top: 5px;">{{ form.winner.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" style="width: 100%; padding: 14px; background: #1e3c72; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s ease;">
+                    Confirm Winner
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

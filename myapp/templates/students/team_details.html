@@ -1,160 +1,107 @@
-{% extends 'base2.html' %}
-{% load static %}
+{% extends 'base.html' %}
+{% load custom_filters %}
 
-{% block title %}{{ team.team_name }} - Team Details{% endblock %}
+{% block title %}Team Details - {{ team.team_name }}{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-10">
-            <!-- Team Info Card -->
-            <div class="card shadow mb-4">
-                <div class="card-header bg-primary text-white">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="mb-0">
-                            <i class="fas fa-users"></i> {{ team.team_name }}
-                        </h3>
-                        <span class="badge bg-light text-dark">
-                            {{ team.sport.sport_name }}
-                        </span>
-                    </div>
+<div class="page-container" style="max-width: 1000px; margin: 0 auto; padding: 40px 20px;">
+    <div class="header" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #e2e8f0;">
+        <div>
+            <h1 style="font-size: 36px; font-weight: 800; color: #1e293b; margin: 0;">{{ team.team_name }}</h1>
+            <p style="color: #64748b; font-size: 18px; margin-top: 5px;">
+                <i class="fas fa-trophy" style="color: #f59e0b;"></i> {{ team.sport.sport_name }}
+            </p>
+        </div>
+        {% if is_captain %}
+        <a href="{% url 'add_team_members' team.id %}" style="background: #14b8a6; color: white; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-user-plus"></i> Add Members
+        </a>
+        {% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+        <!-- Team Info Sidebar -->
+        <div style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); height: fit-content;">
+            <h3 style="font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 20px;">Information</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div>
+                    <label style="display: block; font-size: 12px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Captain</label>
+                    <p style="font-weight: 600; color: #334155; margin-top: 5px;">{{ team.captain.name }}</p>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="text-center p-3 bg-light rounded">
-                                <h5 class="text-muted mb-0">Team Status</h5>
-                                <span class="badge bg-{% if team.status == 'confirmed' %}success{% elif team.status == 'pending' %}warning{% else %}danger{% endif %} fs-6">
-                                    {{ team.status|title }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="text-center p-3 bg-light rounded">
-                                <h5 class="text-muted mb-0">Members</h5>
-                                <span class="badge bg-info fs-6">
-                                    {{ team.get_member_count }}/{{ team.total_members }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="text-center p-3 bg-light rounded">
-                                <h5 class="text-muted mb-0">Class</h5>
-                                <span class="badge bg-secondary fs-6">
-                                    {{ team.student_class }}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                <div>
+                    <label style="display: block; font-size: 12px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Status</label>
+                    <span style="display: inline-block; margin-top: 5px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; 
+                        {% if team.status == 'approved' %} background: #d1fae5; color: #065f46;
+                        {% elif team.status == 'rejected' %} background: #fee2e2; color: #b91c1c;
+                        {% else %} background: #fef3c7; color: #92400e; {% endif %}">
+                        {{ team.get_status_display }}
+                    </span>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 12px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Participants</label>
+                    <p style="font-weight: 600; color: #334155; margin-top: 5px;">{{ team.participant_count }}/{{ team.total_members }}</p>
                 </div>
             </div>
-            
-            <!-- Captain Section -->
-            <div class="card shadow mb-4 border-success">
-                <div class="card-header bg-success text-white">
-                    <h4 class="mb-0">
-                        <i fa-crown"></i> Team Captain
-                    </h4>
-                </div>
-                <div class="card-body">
-                    {% with team.members.first as captain %}
-                        {% if captain %}
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <p><strong>Name:</strong> {{ captain.student_name }}</p>
-                                    <p><strong>Roll Number:</strong> {{ captain.roll_no }}</p>
-                                    <p><strong>Class:</strong> {{ captain.student_class }}</p>
-                                </div>
-                                <div class="col-md-6">
-                                    <p><strong>Phone:</strong> {{ captain.phone|default:"Not provided" }}</p>
-                                </div>
-                            </div>
-                        {% endif %}
-                    {% endwith %}
-                </div>
-            </div>
-            
-            <!-- Team Members Section -->
-            <div class="card shadow">
-                <div class="card-header bg-info text-white">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h4 class="mb-0">
-                            <i class="fas fa-user-friends"></i> Team Members
-                        </h4>
-                        <span class="badge bg-light text-dark">
-                            {{ team.get_member_count }} of {{ team.total_members }}
-                        </span>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% if members %}
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Name</th>
-                                        <th>Roll Number</th>
-                                        <th>Class</th>
-                                        <th>Phone</th>
-                                        <th>Role</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for member in members %}
-                                        <tr class="{% if member.is_captain %}table-success{% endif %}">
-                                            <td>{{ forloop.counter }}</td>
-                                            <td>
-                                                {% if member.is_captain %}
-                                                    <i class="fas fa-crown text-warning"></i>
-                                                {% endif %}
-                                                {{ member.student_name }}
-                                            </td>
-                                            <td>{{ member.roll_no }}</td>
-                                            <td>{{ member.student_class }}</td>
-                                            <td>{{ member.phone|default:"-" }}</td>
-                                            <td>
-                                                {% if member.is_captain %}
-                                                    <span class="badge bg-warning text-dark">Captain</span>
-                                                {% else %}
-                                                    <span class="badge bg-secondary">Member</span>
-                                                {% endif %}
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% else %}
-                        <div class="text-center py-4">
-                            <p class="text-muted">No team members added yet.</p>
-                        </div>
-                    {% endif %}
-                    
-                    {% if team.is_full %}
-                        <div class="alert alert-success mt-3">
-                            <i class="fas fa-check-circle"></i>
-                            <strong>Team is full!</strong> All {{ team.total_members }} member slots are filled.
-                        </div>
-                    {% else %}
-                        <div class="alert alert-warning mt-3">
-                            <i class="fas fa-exclamation-circle"></i>
-                            <strong>{{ team.total_members|add:"-1"|add:team.get_member_count }} more members needed!</strong>
-                            {% if team.captain.user == user %}
-                                <a href="{% url 'add_team_members' team.id %}" class="alert-link">
-                                    Add more members
-                                </a>
-                            {% endif %}
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <!-- Back Button -->
-            <div class="mt-4 text-center">
-                <a href="{% url 'my_team' %}" class="btn btn-secondary">
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #f1f5f9;">
+                <a href="{% url 'my_team' %}" style="color: #64748b; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
                     <i class="fas fa-arrow-left"></i> Back to My Teams
                 </a>
+            </div>
+        </div>
+
+        <!-- Members List -->
+        <div style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <h3 style="font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 20px;">Team Members</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- Captain is always shown first -->
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 15px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 40px; height: 40px; background: #fef3c7; color: #d97706; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                            {{ team.captain.name|first }}
+                        </div>
+                        <div>
+                            <p style="font-weight: 700; color: #1e293b; margin: 0;">{{ team.captain.name }}</p>
+                            <p style="font-size: 12px; color: #64748b; margin: 0;">Roll: {{ team.captain.roll_no }}</p>
+                        </div>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 800; color: #d97706; background: #fffbeb; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;">Captain</span>
+                </div>
+
+                {% for member in members %}
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 15px; background: white; border-radius: 12px; border: 1px solid #f1f5f9;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 40px; height: 40px; background: #f1f5f9; color: #475569; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                            {{ member.student.name|first }}
+                        </div>
+                        <div>
+                            <p style="font-weight: 600; color: #1e293b; margin: 0;">{{ member.student.name }}</p>
+                            <p style="font-size: 12px; color: #64748b; margin: 0;">Roll: {{ member.student.roll_no }}</p>
+                        </div>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 800; color: #64748b; background: #f8fafc; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;">Member</span>
+                </div>
+                {% endfor %}
+
+                <!-- Custom Players -->
+                {% if team.player_list %}
+                <div style="margin-top: 10px; padding: 10px; border-top: 1px dashed #e2e8f0;">
+                    <p style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 10px;">Custom Players</p>
+                    {% with team.player_list|split:"," as players %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        {% for player in players %}
+                        <span style="background: #f1f5f9; color: #475569; padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;">{{ player|strip }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endwith %}
+                </div>
+                {% endif %}
+
+                {% if not members and not team.player_list and not is_captain %}
+                <p style="text-align: center; color: #94a3b8; padding: 20px;">No other members in this team yet.</p>
+                {% endif %}
             </div>
         </div>
     </div>
